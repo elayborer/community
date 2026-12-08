@@ -130,7 +130,7 @@ function home(){const L=S.events.filter(live);const recs=[...L].sort((a,b)=>scor
  const near=S.me?.hoods?.length?L.filter(e=>S.me.hoods.includes(e.hood)).length:L.length;const d=new Date();
  return `<div class="wv">${waveArt()}<div class="pad" style="padding-top:22px"><h2>${S.me?`היי ${esc(S.me.name)}!`:'היי!'}<br>מה עושים השבוע?</h2><div class="wx"><span>🗓️ יום ${DAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}</span><span>📍 ${esc(S.me?.hoods?.[0]||'תל אביב')}</span></div></div></div>
 
- <div class="cats">${CATS.map(c=>`<button class="cat" data-a="cat" data-v="${c[0]}"><b style="--c:${CATCOL[c[0]]}">${c[2]}</b>${c[1]}</button>`).join('')}</div>
+ <section class="cwrap"><div class="ch"><h3>מה בא לך לעשות?<small>${CATS.length} רובריקות</small></h3><div class="carr"><button data-a="crs" data-v="1" aria-label="הקודם">→</button><button data-a="crs" data-v="-1" aria-label="הבא">←</button></div></div><div class="crail" id="crail">${CATS.map(c=>`<button class="cc" data-a="cat" data-v="${c[0]}" style="--c:${CATCOL[c[0]]}"><b class="cct">${c[1]}</b><span class="cci">${c[2]}</span><small>${CATDESC[c[0]]||''}</small></button>`).join('')}</div></section>
  ${ideas()}
  ${city()}
  ${L.length?`<h3>${S.me?'מומלץ בשבילך':'מפגשים קרובים'}<small>${S.me?'לפי מה שענית':''}</small></h3><div class="feed">${recs.map(card).join('')}</div>`:`<div class="empty-hero"><b>הקהילה רק מתחילה 🌱</b><p>עוד אין מפגשים בעיר. מה בא לך לעשות השבוע עם עוד אנשים? תפרסם/י, והחבר׳ה יצטרפו.</p><button class="btn" data-a="pub">לפרסם את המפגש הראשון</button></div>`}
@@ -245,7 +245,8 @@ async function deleteAccount(){const u=S.user;try{await deleteDoc(doc(db,'profil
 /* ---------- actions ---------- */
 $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,k=b.dataset.k;
  if(a!=='menu'&&S.menu)S.menu=false;
- if(a==='idea'){S.idOpen=S.idOpen===+v?null:+v;keep(render)}
+ if(a==='crs'){const r=$('crail');if(r)r.scrollBy({left:(+v)*Math.max(240,r.clientWidth*.8),behavior:'smooth'})}
+ else if(a==='idea'){S.idOpen=S.idOpen===+v?null:+v;keep(render)}
  else if(a==='menu'){S.menu=!S.menu;keep(render)}
  else if(a==='login'){S.authMode='in';S.err='';go('auth')}
  else if(a==='about'){if(!S.user){S.after={about:true};S.authMode='up';S.err='';return go('auth')}if(!S.me)return;S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;go('onb')}
