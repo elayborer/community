@@ -197,3 +197,26 @@ h2 .ic{width:1.15em;height:1.15em}
 .idea.open{flex-basis:260px}
 @media(min-width:761px){.idrail{align-items:start}}
 .idrail{align-items:flex-start}
+
+/* ---------- Tel Aviv mosaic ---------- */
+.city{margin:22px 0 6px;padding:0 18px}
+.city .tagl{display:block;margin:0 0 14px;padding:0}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:120px;gap:10px}
+.mosaic figure{margin:0;border-radius:20px;background-size:cover;background-position:center;position:relative;overflow:hidden;box-shadow:0 10px 24px -18px rgba(16,50,74,.6)}
+.mosaic figure::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(10,30,45,.55))}
+.mosaic figcaption{position:absolute;bottom:10px;right:12px;z-index:1;color:#fff;font:600 14px Rubik,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.mosaic .m0,.mosaic .m3{grid-row:span 2}
+.mosaic .m4{grid-row:span 2}
+@media(min-width:761px){
+  .city{padding:0 24px;margin-top:34px}
+  .city .tagl{margin-bottom:20px}
+  .mosaic{grid-template-columns:1fr 1.4fr 1.4fr 1fr;grid-auto-rows:200px;gap:14px}
+  .mosaic .m0{grid-column:1;grid-row:1/3}
+  .mosaic .m1{grid-column:2/4;grid-row:1}
+  .mosaic .m2{grid-column:2;grid-row:2}
+  .mosaic .m4{grid-column:3;grid-row:2}
+  .mosaic .m3{grid-column:4;grid-row:1/3}
+  .mosaic figure{transition:transform .25s ease}
+  .mosaic figure:hover{transform:scale(1.02)}
+  .mosaic figcaption{font-size:16px;bottom:14px;right:16px}
+}
