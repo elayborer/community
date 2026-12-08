@@ -220,3 +220,4 @@ h2 .ic{width:1.15em;height:1.15em}
   .mosaic figure:hover{transform:scale(1.02)}
   .mosaic figcaption{font-size:16px;bottom:14px;right:16px}
 }
+:root,:root[data-theme=dark]{color-scheme:light}

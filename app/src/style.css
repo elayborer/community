@@ -5,7 +5,7 @@
    COLOUR warm white ground, ink, coral #FF4F64 lead, sun #FFC83D and sea #1FB5A8 support
    TYPE Rubik 800 for titles, Rubik 400/500 for text
    LAYOUT laptop: centred phone frame with a short note beside it; phone: the app fills the screen */
-:root{color-scheme:light dark;--bg:light-dark(#F4EFE9,#121014);--app:light-dark(#FFFCF8,#1B181D);--ink:light-dark(#1A1620,#F5F1EC);--mut:light-dark(#6E6672,#A9A1AC);--line:light-dark(#ECE4DB,#2E2A31);--card:light-dark(#FFFFFF,#242027);--co:#FF4F64;--co2:light-dark(#FFE3E6,#3A1E24);--sun:#FFC83D;--sea:#1FB5A8}
+:root{color-scheme:light;--bg:light-dark(#F4EFE9,#121014);--app:light-dark(#FFFCF8,#1B181D);--ink:light-dark(#1A1620,#F5F1EC);--mut:light-dark(#6E6672,#A9A1AC);--line:light-dark(#ECE4DB,#2E2A31);--card:light-dark(#FFFFFF,#242027);--co:#FF4F64;--co2:light-dark(#FFE3E6,#3A1E24);--sun:#FFC83D;--sea:#1FB5A8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
