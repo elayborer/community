@@ -114,12 +114,20 @@ const PUB=[
 function draftEv(){const p=S.pub;return{id:'draft',ph:p.ph||'',cat:p.cat,t:p.t||'המפגש שלך',d:p.d,kind:p.kind,rec:p.kind==='rec'?p.rec.map(Number).sort():[],date:p.kind==='once'?p.date:'',time:p.time,hood:p.hood,spot:p.spot,cap:p.cap,n:1,price:p.paid==='1'?Math.round(+p.price):0,lvl:p.lvl,who:[(S.me?.name||'?').trim()[0]||'?'],members:[]}}
 function formV(){const i=S.step,[h,s,body,ok]=PUB[i]();return obHead(i+1,PUB.length)+`<div class="pad obb"><span class="obt">מפגש חדש</span><h2>${h}</h2>${s?`<p class="sub">${s}</p>`:''}${body}</div><div class="foot"><button class="btn" data-a="pnext" ${ok()?'':'disabled'}>${i===PUB.length-1?(S.busy?'מפרסם…':'פרסום 🎉'):'המשך'}</button></div>`}
 
+const IDEAS=[
+ ['fit','pilates','רוצה להתחיל לאמן שיעורי פילאטיס על הגג שלך?','פותחים מפגש קבוע בכושר וסטודיו, בוחרים ימים ושעה, כמה מקומות יש ומחיר לשיעור. מי שמצטרף נכנס לצ׳אט של הקבוצה, ושם שולחים את הכתובת המדויקת.'],
+ ['sale','clothes','תקועה עם מלא בגדים ורוצה לפתוח מכירת יד שנייה?','מפרסמים מכירה חד־פעמית ביד 2, מעלים תמונה של הבגדים ובוחרים תאריך ושעה. את הכתובת שולחים בצ׳אט רק למי שמגיע, ושם גם מתאמים מידות ומחירים.'],
+ ['sport','run','רוצה להקים קבוצה לריצות בשקיעה?','פותחים קבוצה קבועה בספורט, למשל כל שני וחמישי ב־19:00 מהנמל. כותבים קצב ומרחק, כדי שכל אחד ידע אם זה בשבילו.'],
+ ['food','pizza','התחלת לבשל ורוצה להזמין לערבי אוכל בתשלום?','מפרסמים ערב באוכל, כותבים מה בתפריט וקובעים מחיר למשתתף ומספר מקומות. התשלום עובר ישירות ביניכם, למשל בביט.'],
+ ['vol','jaffa','רוצה לייצר מקום התנדבות?','מפרסמים בהתנדבות: ניקיון חוף, חלוקת מזון, עזרה לשכנים מבוגרים. מי שמצטרף מקבל את כל הפרטים בצ׳אט של הקבוצה.']];
+const ideas=()=>`<section class="ideas"><div class="idh"><span class="kick">יש לך רעיון?</span><h3>פותחים קהילה בדקה</h3></div><div class="idrail">${IDEAS.map(([c,ph,q,x],i)=>{const op=S.idOpen===i;return `<div class="idea ${op?'open':''}"><span class="idimg" style="background-image:url('/photos/${ph}-s.webp')"></span><b>${q}</b>${op?`<p class="idx">${x}</p>`:''}<div class="idf"><button class="idgo" data-a="pub" data-v="${c}">צרו קהילה ←</button><button class="idplus" data-a="idea" data-v="${i}" aria-expanded="${op}" aria-label="${op?'סגירת ההסבר':'הסבר קצר'}">+</button></div></div>`}).join('')}</div><p class="tagl">העיר שלא נחה, <em>עכשיו כקהילה אחת.</em></p></section>`;
 function home(){const L=S.events.filter(live);const recs=[...L].sort((a,b)=>score(b)-score(a)||soon(a)-soon(b)).slice(0,6);const rest=L.filter(e=>!recs.includes(e));
  const today=rest.filter(e=>e.kind==='once'&&diffDays(e.date)<=1);const rec=rest.filter(e=>e.kind==='rec');const later=rest.filter(e=>e.kind==='once'&&diffDays(e.date)>1);
  const near=S.me?.hoods?.length?L.filter(e=>S.me.hoods.includes(e.hood)).length:L.length;const d=new Date();
  return `<div class="wv">${waveArt()}<div class="pad" style="padding-top:22px"><h2>${S.me?`היי ${esc(S.me.name)}!`:'היי!'}<br>מה עושים השבוע?</h2><div class="wx"><span>🗓️ יום ${DAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}</span><span>📍 ${esc(S.me?.hoods?.[0]||'תל אביב')}</span></div></div></div>
- <div class="stats"><div><b>${L.filter(thisWeek).length}</b>מפגשים השבוע</div>${S.user?`<div><b>${S.stats.people??'…'}</b>חברים בקהילה</div>`:`<div><b>${CATS.length}</b>תחומים</div>`}<div><b>${near}</b>ליד הבית שלך</div></div>
+
  <div class="cats">${CATS.map(c=>`<button class="cat" data-a="cat" data-v="${c[0]}"><b style="--c:${CATCOL[c[0]]}">${c[2]}</b>${c[1]}</button>`).join('')}</div>
+ ${ideas()}
  ${L.length?`<h3>${S.me?'מומלץ בשבילך':'מפגשים קרובים'}<small>${S.me?'לפי מה שענית':''}</small></h3><div class="feed">${recs.map(card).join('')}</div>`:`<div class="empty-hero"><b>הקהילה רק מתחילה 🌱</b><p>עוד אין מפגשים בעיר. מה בא לך לעשות השבוע עם עוד אנשים? תפרסם/י, והחבר׳ה יצטרפו.</p><button class="btn" data-a="pub">לפרסם את המפגש הראשון</button></div>`}
  ${L.length?`<div class="hero"><b>יש לך משהו שבא לך לעשות עם עוד אנשים?</b><p>מפרסמים מפגש בדקה, ואנשים מצטרפים.</p><button class="btn" style="background:#fff;color:var(--co);margin-top:12px;position:relative;z-index:1;width:auto;padding:10px 18px" data-a="pub">פרסום מפגש</button></div>`:''}
  <section class="about"><div class="abph" style="background-image:url('/photos/beach.webp')"></div><div class="abtx"><span class="kick">למה community</span><h3>תל אביב היא לא רק עיר.<br>היא קהילה.</h3>
@@ -183,6 +191,7 @@ function bindFile(id,max,square,set){const el=$(id);if(!el)return;el.onchange=()
  if(square){const k=max/Math.min(im.width,im.height);cv.width=cv.height=max;x.drawImage(im,(max-im.width*k)/2,(max-im.height*k)/2,im.width*k,im.height*k)}else{const k=Math.min(1,max/Math.max(im.width,im.height));cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);x.drawImage(im,0,0,cv.width,cv.height)}
  let q=.8,u=cv.toDataURL('image/jpeg',q);while(u.length>280000&&q>.35){q-=.1;u=cv.toDataURL('image/jpeg',q)}set(u);keep(render)};im.onerror=()=>flash('לא הצלחנו לקרוא את התמונה');im.src=r.result};r.readAsDataURL(f)}}
 function keep(fn){const y=$('scr').scrollTop;fn();$('scr').scrollTop=y}
+function startPub(v){S.pub={cat:v||(S.scr==='cat'&&!S.hoodF?S.cat:''),t:'',d:'',kind:'rec',rec:[],date:'',time:'19:00',hood:S.hoodF||'',spot:'',cap:10,lvl:'לכולם',paid:'0',price:'',ph:''};S.step=v?1:0;go('pub')}
 function go(scr,opts={}){S.menu=false;if(scr!=='chat'&&unsubMsgs){unsubMsgs();unsubMsgs=null}S.confirm=null;S.rep=false;S.scr=scr;render();if(!opts.keep)$('scr').scrollTop=0;
  if(scr==='ev'){history.replaceState(null,'','#e/'+S.ev);loadMembers()}else if(['home','welcome'].includes(scr))history.replaceState(null,'',location.pathname)}
 let tt;function flash(t){S.toast=t;keep(render);clearTimeout(tt);tt=setTimeout(()=>{S.toast='';keep(render)},2200)}
@@ -198,7 +207,7 @@ onAuthStateChanged(auth,async u=>{S.user=u;S.me=null;S.adminOk=false;S.busy=fals
  S.ready=true;listenEvents();
  const hash=location.hash.match(/^#e\/([\w-]+)/);
  if(u&&!S.me){S.draft={...blankMe(),name:(u.displayName||'').split(' ')[0]||'',photo:safeUrl(u.photoURL)?u.photoURL:''};S.step=1;return go('onb')}
- if(u&&S.after){const a=S.after;S.after=null;if(a.about){S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;return go('onb')}S.ev=a.ev;S.from='home';return go('ev')}
+ if(u&&S.after){const a=S.after;S.after=null;if(a.pub!==undefined){go('home');return startPub(a.pub)}if(a.about){S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;return go('onb')}S.ev=a.ev;S.from='home';return go('ev')}
  if(hash){S.ev=hash[1];S.from='home';if(!S.evMap[S.ev]){try{const d=await getDoc(doc(db,'events',S.ev));if(d.exists()){const e={id:d.id,...d.data()};S.evMap[e.id]=e}}catch(e){}}return go('ev')}
  go(u?'home':S.scr==='auth'?'auth':'welcome')});
 
@@ -231,7 +240,8 @@ async function deleteAccount(){const u=S.user;try{await deleteDoc(doc(db,'profil
 /* ---------- actions ---------- */
 $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,k=b.dataset.k;
  if(a!=='menu'&&S.menu)S.menu=false;
- if(a==='menu'){S.menu=!S.menu;keep(render)}
+ if(a==='idea'){S.idOpen=S.idOpen===+v?null:+v;keep(render)}
+ else if(a==='menu'){S.menu=!S.menu;keep(render)}
  else if(a==='login'){S.authMode='in';S.err='';go('auth')}
  else if(a==='about'){if(!S.user){S.after={about:true};S.authMode='up';S.err='';return go('auth')}if(!S.me)return;S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;go('onb')}
  else if(a==='start'){S.authMode='up';S.err='';go('auth')}
@@ -262,7 +272,7 @@ $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(a==='report'){if(!S.user){S.authMode='up';return go('auth')}S.rep=!S.rep;keep(render)}
  else if(a==='repsend')report(v);
  else if(a==='share')share();
- else if(a==='pub'){if(!S.user){S.authMode='up';return go('auth')}if(!S.me)return;S.pub={cat:S.scr==='cat'&&!S.hoodF?S.cat:'',t:'',d:'',kind:'rec',rec:[],date:'',time:'19:00',hood:S.hoodF||'',spot:'',cap:10,lvl:'לכולם',paid:'0',price:'',ph:''};S.step=0;go('pub')}
+ else if(a==='pub'){if(!S.user){S.after={pub:v||''};S.authMode='up';return go('auth')}if(!S.me)return;startPub(v)}
  else if(a==='cap'){S.pub.cap=Math.max(2,Math.min(100,S.pub.cap+ +v));keep(render)}
  else if(a==='profile')go('profile');
  else if(a==='editprefs'){S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;go('onb')}
