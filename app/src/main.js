@@ -12,30 +12,17 @@ const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 if (import.meta.env.VITE_EMULATORS) { connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); connectFirestoreEmulator(db, '127.0.0.1', 8080); }
 
 {
-const CATCOL={sport:'#FF6B3D',fit:'#8B6CF0',read:'#3D7BE0',food:'#F28C28',sale:'#E5487D',music:'#00A6C0',work:'#D49A00',out:'#C2416B',vol:'#2EAF6B',deliv:'#9A6A3E',study:'#0E9F8E'};
-const ICP={
- sport:'<circle class="a" cx="16" cy="16" r="11"/><circle cx="16" cy="16" r="11"/><path d="M16 16c0-5-2.3-9-6.3-10.5M16 16c4.4 2.4 9 2.4 10.8-.6M16 16c-4.4 2.6-6.4 6.8-5.4 10.7M20.6 6c-.6 4-2.4 7.4-5.6 9.6"/>',
- fit:'<path d="M11 16h10"/><rect class="a" x="6.5" y="9" width="4.5" height="14" rx="1.6"/><rect x="6.5" y="9" width="4.5" height="14" rx="1.6"/><rect class="a" x="21" y="9" width="4.5" height="14" rx="1.6"/><rect x="21" y="9" width="4.5" height="14" rx="1.6"/><path d="M3.5 12.5v7M28.5 12.5v7"/>',
- read:'<path class="a" d="M4.5 8.5c4.2-1.6 8.3-1 11.5 1.6v16c-3.2-2.6-7.3-3.2-11.5-1.6z"/><path d="M4.5 8.5c4.2-1.6 8.3-1 11.5 1.6v16c-3.2-2.6-7.3-3.2-11.5-1.6zM27.5 8.5c-4.2-1.6-8.3-1-11.5 1.6v16c3.2-2.6 7.3-3.2 11.5-1.6zM20 13.2c1.8-.6 3.6-.7 5-.4M20 17.2c1.8-.6 3.6-.7 5-.4"/>',
- food:'<path class="a" d="M4.5 15.5h23c0 6.3-5.1 10.5-11.5 10.5S4.5 21.8 4.5 15.5z"/><path d="M4.5 15.5h23c0 6.3-5.1 10.5-11.5 10.5S4.5 21.8 4.5 15.5zM11.5 11.5c-1.6-1.6 1.6-3.2 0-5.4M16 11.5c-1.6-1.6 1.6-3.2 0-5.4M20.5 11.5c-1.6-1.6 1.6-3.2 0-5.4"/>',
- sale:'<path class="a" d="M17 4.5h10.5V15L15.3 27.2a2 2 0 0 1-2.8 0l-7.7-7.7a2 2 0 0 1 0-2.8z"/><path d="M17 4.5h10.5V15L15.3 27.2a2 2 0 0 1-2.8 0l-7.7-7.7a2 2 0 0 1 0-2.8z"/><circle cx="22" cy="10" r="1.9"/><path d="M11.5 18.5l4.5 4.5M14 16l4.5 4.5"/>',
- music:'<path d="M12 23V8.5l14-3.2v14.5M12 12.6l14-3.2"/><circle class="a" cx="8.6" cy="23.2" r="3.4"/><circle cx="8.6" cy="23.2" r="3.4"/><circle class="a" cx="22.6" cy="20" r="3.4"/><circle cx="22.6" cy="20" r="3.4"/>',
- work:'<path class="a" d="M16 4.8C9.6 4.8 4.8 9.4 4.8 15.4S9.5 27 15 27c1.8 0 2.7-1 2.7-2.4 0-1.9-1.9-2.3-1.9-3.9 0-1.4 1.1-2.1 2.4-2.1h3.1c3.4 0 6.1-2.6 6.1-6C27.4 8.1 22.3 4.8 16 4.8z"/><path d="M16 4.8C9.6 4.8 4.8 9.4 4.8 15.4S9.5 27 15 27c1.8 0 2.7-1 2.7-2.4 0-1.9-1.9-2.3-1.9-3.9 0-1.4 1.1-2.1 2.4-2.1h3.1c3.4 0 6.1-2.6 6.1-6C27.4 8.1 22.3 4.8 16 4.8z"/><circle class="f" cx="10.5" cy="14.5" r="1.7"/><circle class="f" cx="13.8" cy="9.8" r="1.7"/><circle class="f" cx="19.2" cy="9.6" r="1.7"/><circle class="f" cx="22.6" cy="13.6" r="1.7"/>',
- out:'<path class="a" d="M5.6 9h7.8l-.4 3.4a3.6 3.6 0 0 1-7 0z" transform="rotate(-12 9.5 12)"/><path class="a" d="M18.6 9h7.8l-.4 3.4a3.6 3.6 0 0 1-7 0z" transform="rotate(12 22.5 12)"/><g transform="rotate(-12 9.5 12)"><path d="M5.2 5h8.6l-.8 7.4a3.6 3.6 0 0 1-7 0zM9.5 16v9M6.5 25h6"/></g><g transform="rotate(12 22.5 12)"><path d="M18.2 5h8.6l-.8 7.4a3.6 3.6 0 0 1-7 0zM22.5 16v9M19.5 25h6"/></g><path d="M16 2.5v2.5M13.2 3.6l1 1.6M18.8 3.6l-1 1.6"/>',
- vol:'<path class="a" d="M16 22.5s-8.5-5-8.5-10.6A4.4 4.4 0 0 1 16 9.6a4.4 4.4 0 0 1 8.5 2.3c0 5.6-8.5 10.6-8.5 10.6z"/><path d="M16 22.5s-8.5-5-8.5-10.6A4.4 4.4 0 0 1 16 9.6a4.4 4.4 0 0 1 8.5 2.3c0 5.6-8.5 10.6-8.5 10.6zM3.5 21.5l4.4 3.6c.9.7 2 1.1 3.1 1.1h8.6M28.5 21.5l-4.4 3.6c-.9.7-2 1.1-3.1 1.1"/>',
- study:'<path class="a" d="M3.5 12.5L16 6.5l12.5 6L16 18.5z"/><path d="M3.5 12.5L16 6.5l12.5 6L16 18.5zM9 15.6v5.6c2 2 4.5 3 7 3s5-1 7-3v-5.6M28.5 12.5v7.5"/><circle class="f" cx="28.5" cy="21.5" r="1.6"/>',
- deliv:'<path class="a" d="M4.5 10.2L16 5l11.5 5.2L16 15.4z"/><path d="M4.5 10.2L16 5l11.5 5.2v11.6L16 27l-11.5-5.2zM4.5 10.2L16 15.4l11.5-5.2M16 15.4V27M10.2 7.6l11.5 5.2v4.6"/>'
-};
-const ico=(k,cls='ic')=>`<svg class="${cls}" viewBox="0 0 32 32" style="color:${CATCOL[k]||'#0A8FA3'}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICP[k]||ICP.vol}</svg>`;
-const CATS=[['sport','ספורט'],['fit','כושר וסטודיו'],['read','תרבות וקריאה'],['study','לימודים'],['food','אוכל'],['deliv','משלוחים'],['sale','יד 2 ומכירות'],['music','מוזיקה'],['work','סדנאות'],['out','יציאות'],['vol','התנדבות']].map(c=>[c[0],c[1],ico(c[0])]);
+const CATCOL={sport:'#FF6B3D',fit:'#8B6CF0',read:'#3D7BE0',food:'#F28C28',sale:'#E5487D',music:'#00A6C0',work:'#D49A00',out:'#C2416B',vol:'#2EAF6B',deliv:'#E5484D',study:'#5B5BD6',party:'#B04FE0'};
+const ico=(k,cls='ic')=>`<img class="${cls}" src="/cat/${CATCOL[k]?k:'vol'}.webp" alt="" draggable="false">`;
+const CATS=[['sport','ספורט'],['fit','כושר וסטודיו'],['read','תרבות וקריאה'],['study','לימודים'],['food','אוכל'],['deliv','משלוחים'],['sale','יד 2 ומכירות'],['music','מוזיקה'],['work','סדנאות'],['out','יציאות'],['party','מסיבות'],['vol','התנדבות']].map(c=>[c[0],c[1],ico(c[0])]);
 const C=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],e:c[2]}]));
 const HOODS=['פלורנטין','לב העיר','הצפון הישן','נווה צדק','יפו','רמת אביב','שרונה','כרם התימנים','הנמל'];
 const AREAS=[['צפון',['רמת אביב','הצפון הישן']],['מרכז',['לב העיר','שרונה','כרם התימנים','הנמל']],['דרום',['פלורנטין','נווה צדק']],['יפו',['יפו']]];
 const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const SLOTS=['בוקר','צהריים','ערב'];
 const COLS=['#FF6B3D','#00A6C0','#8B6CF0','#F28C28','#3D7BE0','#E5487D'];
-const CATPH={deliv:'loft',study:'books',sport:'volley',fit:'yoga',read:'books',food:'pizza',sale:'clothes',music:'guitar',work:'facade',out:'party',vol:'jaffa'};
-const BRING={study:['מחברת או לפטופ','חומר הלימוד','מטען'],deliv:['כתובת מדויקת (בצ׳אט)','שקית או ארגז','ביט או מזומן'],sport:['מים','כובע','בגד ים'],fit:['מזרן או מגבת','מים','בגדים נוחים'],read:['את הספר','סקרנות'],sale:['שקית','מזומן או ביט'],food:['מנה אחת','משהו לשתות'],music:['כלי נגינה','קול'],work:['בגדים שלא חבל עליהם'],out:['מצב רוח טוב'],vol:['כובע','קרם הגנה','בקבוק מים']};
+const CATPH={party:'party',deliv:'loft',study:'books',sport:'volley',fit:'yoga',read:'books',food:'pizza',sale:'clothes',music:'guitar',work:'facade',out:'party',vol:'jaffa'};
+const BRING={party:['מצב רוח טוב','משהו לשתות','תעודה מזהה'],study:['מחברת או לפטופ','חומר הלימוד','מטען'],deliv:['כתובת מדויקת (בצ׳אט)','שקית או ארגז','ביט או מזומן'],sport:['מים','כובע','בגד ים'],fit:['מזרן או מגבת','מים','בגדים נוחים'],read:['את הספר','סקרנות'],sale:['שקית','מזומן או ביט'],food:['מנה אחת','משהו לשתות'],music:['כלי נגינה','קול'],work:['בגדים שלא חבל עליהם'],out:['מצב רוח טוב'],vol:['כובע','קרם הגנה','בקבוק מים']};
 const REASONS=['תוכן פוגעני או לא הולם','ספאם או פרסומת','מפגש מסוכן','התחזות','אחר'];
 
 const S={ready:false,user:null,me:null,scr:'welcome',step:0,events:[],evMap:{},cat:null,hoodF:null,ev:null,from:'home',pub:null,toast:'',msgs:[],members:[],stats:{people:null},confirm:null,rep:false,authMode:'up',err:'',busy:false,after:null,admin:{reports:[]},legal:null};

@@ -97,17 +97,17 @@
 .welcome .btn.ghost{background:transparent;color:#10324A;box-shadow:inset 0 0 0 2px rgba(16,50,74,.25)}
 @media(min-width:761px){.s-welcome{scrollbar-gutter:auto}.welcome{min-height:100vh}}
 
-/* category icons */
-.ic{width:1.25em;height:1.25em;vertical-align:-.28em;flex:none}
-.ic .a{fill:currentColor;opacity:.2;stroke:none}
-.ic .f{fill:currentColor;stroke:none}
-.cat b{background:color-mix(in srgb,var(--c) 13%,var(--card));box-shadow:inset 0 -5px 0 color-mix(in srgb,var(--c) 22%,transparent),0 6px 14px -10px var(--c);transition:transform .15s ease}
-.cat b .ic{width:34px;height:34px;vertical-align:0}
-.cat:hover b,.cat:active b{transform:translateY(-2px) rotate(-4deg)}
-.ce .ic{width:24px;height:24px;vertical-align:0}
-.dimg .ce .ic{width:28px;height:28px}
+/* category icons: 3D, Wolt-style tiles */
+.ic{width:1.3em;height:1.3em;vertical-align:-.3em;object-fit:contain;flex:none;user-select:none}
+.cat{gap:8px}
+.cat b{width:76px;height:76px;border-radius:24px;background:color-mix(in srgb,var(--c) 14%,var(--card));box-shadow:none;display:grid;place-items:center;transition:transform .15s ease,box-shadow .15s ease}
+.cat b .ic{width:54px;height:54px;vertical-align:0;filter:drop-shadow(0 6px 6px rgba(16,50,74,.18))}
+.cat:hover b{transform:translateY(-3px);box-shadow:0 10px 20px -12px var(--c)}
+.cat:active b{transform:scale(.95)}
+.ce .ic{width:26px;height:26px;vertical-align:0}
+.dimg .ce .ic{width:30px;height:30px}
 .pt b{display:flex;align-items:center;gap:6px}
-.pt b .ic{width:22px;height:22px;background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
-.sum span .ic,.chip .ic{margin-inline-end:2px}
-h2 .ic{width:1.1em;height:1.1em}
-@media(min-width:761px){.cat b .ic{width:38px;height:38px}}
+.pt b .ic{width:26px;height:26px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+h2 .ic{width:1.15em;height:1.15em}
+@media(min-width:761px){.cat{width:96px}.cat b{width:92px;height:92px;border-radius:28px}.cat b .ic{width:64px;height:64px}}
+@media(min-width:761px){.cats{gap:10px}.cat{width:88px}.cat b{width:84px;height:84px;border-radius:26px}.cat b .ic{width:58px;height:58px}}
