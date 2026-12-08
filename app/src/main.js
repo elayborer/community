@@ -157,7 +157,7 @@ function legalV(){const k=S.legal,L=LEGAL[k];return topBar(S.user?(S.prevScr||'h
 
 /* ---------- render ---------- */
 function render(){if(!S.ready)return;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
- $('scr').innerHTML=v()+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
+ $('scr').className='s-'+S.scr;$('scr').innerHTML='<div class="wrap">'+v()+'</div>'+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
  bindFile('pph',1000,false,u=>{S.pub.ph=u});bindFile('mph',256,true,u=>{S.draft.photo=u});
  const hq=$('hq');if(hq)hq.oninput=()=>{const q=hq.value.trim();document.querySelectorAll('[data-h]').forEach(c=>c.hidden=!!q&&!c.dataset.h.includes(q));document.querySelectorAll('.area').forEach(a=>a.hidden=![...a.querySelectorAll('[data-h]')].some(c=>!c.hidden))};
  const rd=$('rad');if(rd)rd.oninput=()=>{S.draft.radius=+rd.value;$('rv').textContent=rd.value+' דק׳'};
