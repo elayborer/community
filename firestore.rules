@@ -26,7 +26,7 @@ service cloud.firestore {
       allow create, update: if signedIn() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['name', 'cats', 'hoods', 'cost', 'avail', 'radius', 'age', 'photo', 'saved'])
         && str(request.resource.data.name, 1, 30)
-        && request.resource.data.cats is list && request.resource.data.cats.size() <= 9
+        && request.resource.data.cats is list && request.resource.data.cats.size() <= 20
         && request.resource.data.hoods is list && request.resource.data.hoods.size() <= 20
         && request.resource.data.avail is list && request.resource.data.avail.size() <= 21
         && request.resource.data.saved is list && request.resource.data.saved.size() <= 300
@@ -37,7 +37,7 @@ service cloud.firestore {
     function validEvent(d) {
       return d.keys().hasOnly(['cat', 't', 'd', 'kind', 'rec', 'date', 'time', 'hood', 'spot', 'cap', 'price', 'lvl', 'ph',
                                'host', 'hostName', 'hostPhoto', 'members', 'n', 'who', 'at'])
-        && d.cat in ['sport', 'fit', 'read', 'food', 'sale', 'music', 'work', 'out', 'vol']
+        && d.cat in ['sport', 'fit', 'read', 'study', 'food', 'deliv', 'sale', 'music', 'work', 'out', 'vol']
         && str(d.t, 3, 60) && str(d.d, 0, 500)
         && d.kind in ['rec', 'once']
         && d.rec is list && d.rec.size() <= 7
