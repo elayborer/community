@@ -12,17 +12,18 @@ const db = initializeFirestore(app, { localCache: persistentLocalCache() });
 if (import.meta.env.VITE_EMULATORS) { connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); connectFirestoreEmulator(db, '127.0.0.1', 8080); }
 
 {
-const CATCOL={sport:'#FF6B3D',fit:'#8B6CF0',read:'#3D7BE0',food:'#F28C28',sale:'#E5487D',music:'#00A6C0',work:'#D49A00',out:'#C2416B',vol:'#2EAF6B',deliv:'#E5484D',study:'#5B5BD6',party:'#B04FE0'};
+const CATCOL={sport:'#FF6B3D',fit:'#8B6CF0',read:'#3D7BE0',food:'#F28C28',sale:'#E5487D',music:'#00A6C0',work:'#D49A00',out:'#C2416B',vol:'#2EAF6B',deliv:'#E5484D',study:'#5B5BD6',party:'#B04FE0',talk:'#7A6CF0',jobs:'#A0643C',startup:'#E5484D'};
 const ico=(k,cls='ic')=>`<img class="${cls}" src="/cat/${CATCOL[k]?k:'vol'}.webp" alt="" draggable="false">`;
-const CATS=[['sport','ספורט'],['fit','כושר וסטודיו'],['read','תרבות וקריאה'],['study','לימודים'],['food','אוכל'],['deliv','משלוחים'],['sale','יד 2 ומכירות'],['music','מוזיקה'],['work','סדנאות'],['out','יציאות'],['party','מסיבות'],['vol','התנדבות']].map(c=>[c[0],c[1],ico(c[0])]);
+const CATS=[['sport','ספורט'],['fit','כושר וסטודיו'],['read','תרבות וקריאה'],['talk','מפגשי שיח'],['study','לימודים'],['jobs','דרושים'],['startup','פיתוח ויזמות'],['food','אוכל'],['deliv','משלוחים'],['sale','יד 2 ומכירות'],['music','מוזיקה'],['work','סדנאות'],['out','יציאות'],['party','מסיבות'],['vol','התנדבות']].map(c=>[c[0],c[1],ico(c[0])]);
 const C=Object.fromEntries(CATS.map(c=>[c[0],{n:c[1],e:c[2]}]));
 const HOODS=['פלורנטין','לב העיר','הצפון הישן','נווה צדק','יפו','רמת אביב','שרונה','כרם התימנים','הנמל'];
 const AREAS=[['צפון',['רמת אביב','הצפון הישן']],['מרכז',['לב העיר','שרונה','כרם התימנים','הנמל']],['דרום',['פלורנטין','נווה צדק']],['יפו',['יפו']]];
 const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
 const SLOTS=['בוקר','צהריים','ערב'];
 const COLS=['#FF6B3D','#00A6C0','#8B6CF0','#F28C28','#3D7BE0','#E5487D'];
-const CATPH={party:'party',deliv:'loft',study:'books',sport:'volley',fit:'yoga',read:'books',food:'pizza',sale:'clothes',music:'guitar',work:'facade',out:'party',vol:'jaffa'};
-const BRING={party:['מצב רוח טוב','משהו לשתות','תעודה מזהה'],study:['מחברת או לפטופ','חומר הלימוד','מטען'],deliv:['כתובת מדויקת (בצ׳אט)','שקית או ארגז','ביט או מזומן'],sport:['מים','כובע','בגד ים'],fit:['מזרן או מגבת','מים','בגדים נוחים'],read:['את הספר','סקרנות'],sale:['שקית','מזומן או ביט'],food:['מנה אחת','משהו לשתות'],music:['כלי נגינה','קול'],work:['בגדים שלא חבל עליהם'],out:['מצב רוח טוב'],vol:['כובע','קרם הגנה','בקבוק מים']};
+const CATDESC={talk:'מעגלי שיחה ודיונים פתוחים על מה שמעניין אותנו',jobs:'דרושים עובדים לעבודה',startup:'שותפים לרעיון, נטוורקינג וחברות סטארטאפ'};
+const CATPH={talk:'books',jobs:'sky',startup:'loft',party:'party',deliv:'loft',study:'books',sport:'volley',fit:'yoga',read:'books',food:'pizza',sale:'clothes',music:'guitar',work:'facade',out:'party',vol:'jaffa'};
+const BRING={talk:['סקרנות','דעה משלך'],jobs:['קורות חיים','שאלות על המשרה'],startup:['לפטופ','הרעיון שלך','כרטיסי ביקור'],party:['מצב רוח טוב','משהו לשתות','תעודה מזהה'],study:['מחברת או לפטופ','חומר הלימוד','מטען'],deliv:['כתובת מדויקת (בצ׳אט)','שקית או ארגז','ביט או מזומן'],sport:['מים','כובע','בגד ים'],fit:['מזרן או מגבת','מים','בגדים נוחים'],read:['את הספר','סקרנות'],sale:['שקית','מזומן או ביט'],food:['מנה אחת','משהו לשתות'],music:['כלי נגינה','קול'],work:['בגדים שלא חבל עליהם'],out:['מצב רוח טוב'],vol:['כובע','קרם הגנה','בקבוק מים']};
 const REASONS=['תוכן פוגעני או לא הולם','ספאם או פרסומת','מפגש מסוכן','התחזות','אחר'];
 
 const S={ready:false,user:null,me:null,scr:'welcome',step:0,events:[],evMap:{},cat:null,hoodF:null,ev:null,from:'home',pub:null,toast:'',msgs:[],members:[],stats:{people:null},confirm:null,rep:false,authMode:'up',err:'',busy:false,after:null,admin:{reports:[]},legal:null};
@@ -41,13 +42,13 @@ const when=e=>e.kind==='rec'?'כל '+(e.rec||[]).map(d=>DAYS[d]).join(' ו')+' �
 const tmOf=e=>{const h=+String(e.time).slice(0,2);if(h<12)return'morn';const ds=e.kind==='rec'?e.rec:[pday(e.date).getDay()];return ds.some(d=>d>=5)?'wknd':'eve'};
 const live=e=>e.kind==='rec'||(e.date&&diffDays(e.date)>=0);
 const thisWeek=e=>e.kind==='rec'||(e.date&&diffDays(e.date)>=0&&diffDays(e.date)<7);
-const price=e=>e.price?e.price+' ₪':'חינם';
+const price=e=>e.cat==='jobs'?(e.price?e.price+' ₪ לשעה':'שכר בתיאום'):e.price?e.price+' ₪':'חינם';
 const evPhoto=e=>safeUrl(e.ph)||'/photos/'+(CATPH[e.cat]||'sky')+'.webp';
 const initial=n=>esc((String(n||'?').trim()[0])||'?');
 const colorOf=s=>COLS[[...String(s||'')].reduce((a,c)=>a+c.charCodeAt(0),0)%COLS.length];
 const avatar=(name,photo,cls='')=>{const u=safeUrl(photo);return u?`<i class="${cls}" style="background-image:url('${u}');background-size:cover;background-position:center"></i>`:`<i class="${cls}" style="background:${colorOf(name)}">${initial(name)}</i>`};
 
-function score(e){const m=S.me||blankMe();let s=0;if(m.cats.includes(e.cat))s+=3;if(m.hoods.includes(e.hood))s+=2;if(myTimes().includes(tmOf(e)))s+=1;if(m.cost==='free'&&e.price)s-=3;return s}
+function score(e){const m=S.me||blankMe();let s=0;if(m.cats.includes(e.cat))s+=3;if(m.hoods.includes(e.hood))s+=2;if(myTimes().includes(tmOf(e)))s+=1;if(m.cost==='free'&&e.price&&e.cat!=='jobs')s-=3;return s}
 function myTimes(){const t=new Set();((S.me&&S.me.avail)||[]).forEach(k=>{const[d,s]=k.split('-').map(Number);if(s===0)t.add('morn');if(d>=5)t.add('wknd');else if(s===2)t.add('eve')});return[...t]}
 function why(e){const m=S.me;if(!m)return'';const r=[];if(m.cats.includes(e.cat))r.push('כי בחרת '+C[e.cat].n);if(m.hoods.includes(e.hood))r.push('קרוב אלייך');if(myTimes().includes(tmOf(e)))r.push('בזמן שנוח לך');return r.slice(0,2).join(' · ')}
 const img=(e,cls)=>`<div class="${cls} hasph" style="background:url('${evPhoto(e)}') center/cover"><span class="ce">${C[e.cat]?.e||''}</span>`;
@@ -107,8 +108,8 @@ const PUB=[
  ()=>{const qd=[[0,'היום'],[1,'מחר']];const t=new Date();for(const w of [5,6]){const n=(w-t.getDay()+7)%7;if(n>1)qd.push([n,w===5?'שישי':'שבת'])}
   return ['פעם אחת או קבוע?','מפגש קבוע בונה קהילה.',chips([['once','פעם אחת'],['rec','קבוע, כל שבוע']],[S.pub.kind],'kind')+(S.pub.kind==='rec'?`<label class="f">באילו ימים?</label>`+chips(DAYS.map((d,i)=>[String(i),'יום '+d]),S.pub.rec,'prec'):`<label class="f">מתי?</label><div class="chips">${qd.map(([n,l])=>{const v=ymd(new Date(t.getFullYear(),t.getMonth(),t.getDate()+n));return `<button class="chip ${S.pub.date===v?'on':''}" data-a="tog" data-k="pdate" data-v="${v}">${l}</button>`}).join('')}</div><input class="in" id="pdt" type="date" min="${ymd(t)}" value="${esc(S.pub.date)}" style="margin-top:8px">`)+`<label class="f">באיזו שעה?</label><input class="in" id="ptm" type="time" value="${esc(S.pub.time)}">`,()=>(S.pub.kind==='rec'?S.pub.rec.length:S.pub.date&&diffDays(S.pub.date)>=0)&&/^\d\d:\d\d$/.test(S.pub.time)]},
  ()=>['איפה נפגשים?','',`<label class="f" style="margin-top:0">שכונה</label>`+chips(HOODS.map(h=>[h,h]),[S.pub.hood],'phood')+`<label class="f">נקודת מפגש</label><input class="in" id="psp" maxlength="80" placeholder="למשל: חוף גורדון, ליד המגרשים" value="${esc(S.pub.spot)}"><p class="hint" style="margin-top:8px">מפגש בבית? כתבו רק רחוב. את הכתובת המלאה שולחים בצ׳אט, רק למי שהצטרף.</p>`,()=>S.pub.hood&&S.pub.spot.trim().length>=2],
- ()=>['כמה אנשים ולמי?','',`<div class="step"><button data-a="cap" data-v="-1" aria-label="פחות">−</button><b>${S.pub.cap}</b><button data-a="cap" data-v="1" aria-label="יותר">+</button><span class="sub" style="margin:0">משתתפים, כולל אותך</span></div><label class="f">רמה</label>`+chips([['לכולם','לכולם'],['מתחילים','מתחילים'],['מתקדמים','מתקדמים']],[S.pub.lvl],'plvl'),()=>1],
- ()=>['זה בחינם?','',chips([['0','חינם'],['1','בתשלום']],[S.pub.paid],'ppaid')+(S.pub.paid==='1'?`<label class="f">כמה למשתתף, בשקלים?</label><input class="in" id="ppr" type="number" inputmode="numeric" min="1" max="2000" value="${esc(S.pub.price)}">`:''),()=>S.pub.paid==='0'||(+S.pub.price>0&&+S.pub.price<=2000)],
+ ()=>[S.pub.cat==='jobs'?'כמה מועמדים?':'כמה אנשים ולמי?','',`<div class="step"><button data-a="cap" data-v="-1" aria-label="פחות">−</button><b>${S.pub.cap}</b><button data-a="cap" data-v="1" aria-label="יותר">+</button><span class="sub" style="margin:0">${S.pub.cat==='jobs'?'מקומות, כולל אותך':'משתתפים, כולל אותך'}</span></div><label class="f">רמה</label>`+chips([['לכולם','לכולם'],['מתחילים','מתחילים'],['מתקדמים','מתקדמים']],[S.pub.lvl],'plvl'),()=>1],
+ ()=>{const J=S.pub.cat==='jobs';return [J?'מה השכר?':'זה בחינם?','',chips(J?[['0','בתיאום'],['1','שכר לשעה']]:[['0','חינם'],['1','בתשלום']],[S.pub.paid],'ppaid')+(S.pub.paid==='1'?`<label class="f">${J?'כמה לשעה, בשקלים?':'כמה למשתתף, בשקלים?'}</label><input class="in" id="ppr" type="number" inputmode="numeric" min="1" max="2000" value="${esc(S.pub.price)}">`:''),()=>S.pub.paid==='0'||(+S.pub.price>0&&+S.pub.price<=2000)]},
  ()=>['ככה זה ייראה','בדוק/בדקי ופרסם/י.',`<div style="pointer-events:none">${card(draftEv())}</div>`,()=>!S.busy]
 ];
 function draftEv(){const p=S.pub;return{id:'draft',ph:p.ph||'',cat:p.cat,t:p.t||'המפגש שלך',d:p.d,kind:p.kind,rec:p.kind==='rec'?p.rec.map(Number).sort():[],date:p.kind==='once'?p.date:'',time:p.time,hood:p.hood,spot:p.spot,cap:p.cap,n:1,price:p.paid==='1'?Math.round(+p.price):0,lvl:p.lvl,who:[(S.me?.name||'?').trim()[0]||'?'],members:[]}}
@@ -145,7 +146,7 @@ function home(){const L=S.events.filter(live);const recs=[...L].sort((a,b)=>scor
  <div class="hoodbox"><b>לפי שכונה</b><div class="chips">${HOODS.map(h=>`<button class="chip" data-a="hood" data-v="${h}">${h} <small>${L.filter(e=>e.hood===h).length}</small></button>`).join('')}</div></div>
  <p class="sign">communi<i>ty</i> · נבנה בתל אביב, בשביל תל אביב 🌊<br><b data-a="legal" data-v="terms">תנאי שימוש</b> · <b data-a="legal" data-v="privacy">פרטיות</b></p>`+nav('home')}
 const soon=e=>e.kind==='rec'?3:diffDays(e.date);
-function catV(){const c=S.hoodF?{e:'📍',n:S.hoodF}:C[S.cat],l=S.events.filter(live).filter(e=>S.hoodF?e.hood===S.hoodF:e.cat===S.cat);return topBar('home')+`<div class="pad" style="padding-top:0"><h2>${c.e} ${esc(c.n)}</h2><p class="sub">${l.length} מפגשים קרובים</p></div><div class="feed">${l.map(card).join('')||'<p class="empty">עוד אין כאן מפגשים. אולי תהיה/י הראשון/ה?</p>'}</div><div class="pad"><button class="btn ghost" data-a="pub">פרסום מפגש${S.hoodF?' ב'+esc(c.n):''}</button></div>`+nav()}
+function catV(){const c=S.hoodF?{e:'📍',n:S.hoodF}:C[S.cat],l=S.events.filter(live).filter(e=>S.hoodF?e.hood===S.hoodF:e.cat===S.cat);return topBar('home')+`<div class="pad" style="padding-top:0"><h2>${c.e} ${esc(c.n)}</h2>${!S.hoodF&&CATDESC[S.cat]?`<p class="catd">${CATDESC[S.cat]}</p>`:''}<p class="sub">${l.length} ${S.cat==='jobs'&&!S.hoodF?'משרות פתוחות':'מפגשים קרובים'}</p></div><div class="feed">${l.map(card).join('')||'<p class="empty">עוד אין כאן מפגשים. אולי תהיה/י הראשון/ה?</p>'}</div><div class="pad"><button class="btn ghost" data-a="pub">פרסום מפגש${S.hoodF?' ב'+esc(c.n):''}</button></div>`+nav()}
 
 function evV(){const e=S.evMap[S.ev];if(!e)return topBar('home')+`<p class="empty">המפגש לא נמצא. אולי הוא נמחק.</p><div class="pad"><button class="btn" data-a="home">לפיד</button></div>`;
  const j=joined(e),mine=S.user&&e.host===S.user.uid,left=e.cap-e.n,cf=S.confirm;
@@ -180,14 +181,14 @@ function adminV(){const r=S.admin.reports;return topBar('profile')+`<div class="
 function legalV(){const k=S.legal,L=LEGAL[k];return topBar(S.user?(S.prevScr||'home'):'welcome')+`<div class="pad legalp" style="padding-top:0"><h2>${L.title}</h2><p class="sub">עודכן: ${LEGAL.updated}</p>${L.body}<p class="sub">שאלות? ${LEGAL.operator} · ${LEGAL.email}</p></div><div style="height:30px"></div>`}
 
 /* ---------- render ---------- */
-function render(){if(!S.ready)return;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
+function render(){if(!S.ready)return;const _mx=$('mx'),_mv=_mx?_mx.value:'',_mf=_mx&&document.activeElement===_mx;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
  $('scr').className='s-'+S.scr;$('scr').innerHTML=(HDR.has(S.scr)?header():'')+'<div class="wrap">'+v()+'</div>'+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
  bindFile('pph',1000,false,u=>{S.pub.ph=u});bindFile('mph',256,true,u=>{S.draft.photo=u});
  const hq=$('hq');if(hq)hq.oninput=()=>{const q=hq.value.trim();document.querySelectorAll('[data-h]').forEach(c=>c.hidden=!!q&&!c.dataset.h.includes(q));document.querySelectorAll('.area').forEach(a=>a.hidden=![...a.querySelectorAll('[data-h]')].some(c=>!c.hidden))};
  const rd=$('rad');if(rd)rd.oninput=()=>{S.draft.radius=+rd.value;$('rv').textContent=rd.value+' דק׳'};
  const emf=$('emf');if(emf)emf.onsubmit=ev=>{ev.preventDefault();emailAuth($('em').value.trim(),$('pw').value)};
  const n=$('scr').querySelector('.nav,.foot,.send');if(n)$('nav').appendChild(n);
- if(S.scr==='chat'){const sc=$('scr');sc.scrollTop=sc.scrollHeight;$('sendf').onsubmit=ev=>{ev.preventDefault();sendMsg()}}
+ if(S.scr==='chat'){const sc=$('scr');sc.scrollTop=sc.scrollHeight;if(_mv&&$('mx')){$('mx').value=_mv}if(_mf)$('mx').focus();$('sendf').onsubmit=ev=>{ev.preventDefault();sendMsg()}}
  [['nm',v=>S.draft.name=v],['pt',v=>S.pub.t=v],['pd',v=>S.pub.d=v],['ptm',v=>S.pub.time=v],['psp',v=>S.pub.spot=v],['ppr',v=>S.pub.price=v],['pdt',v=>S.pub.date=v]].forEach(([id,f])=>{const el=$(id);if(el)el.oninput=el.onchange=()=>{f(el.value);const b=$('nav').querySelector('[data-a=fnext],[data-a=pnext]');if(b)b.disabled=!(S.scr==='onb'?ONBOK[S.step]():PUB[S.step]()[3]())}});
 }
 function bindFile(id,max,square,set){const el=$(id);if(!el)return;el.onchange=()=>{const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const cv=document.createElement('canvas');const x=cv.getContext('2d');

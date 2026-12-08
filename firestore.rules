@@ -37,7 +37,7 @@ service cloud.firestore {
     function validEvent(d) {
       return d.keys().hasOnly(['cat', 't', 'd', 'kind', 'rec', 'date', 'time', 'hood', 'spot', 'cap', 'price', 'lvl', 'ph',
                                'host', 'hostName', 'hostPhoto', 'members', 'n', 'who', 'at'])
-        && d.cat in ['sport', 'fit', 'read', 'study', 'food', 'deliv', 'sale', 'music', 'work', 'out', 'party', 'vol']
+        && d.cat in ['sport', 'fit', 'read', 'study', 'food', 'deliv', 'sale', 'music', 'work', 'out', 'party', 'vol', 'talk', 'jobs', 'startup']
         && str(d.t, 3, 60) && str(d.d, 0, 500)
         && d.kind in ['rec', 'once']
         && d.rec is list && d.rec.size() <= 7
