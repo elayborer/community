@@ -261,3 +261,42 @@ h2 .ic{width:1.15em;height:1.15em}
   .cct{font-size:19px}
   .cc small{font-size:14px}
 }
+
+/* ---------- brand: icon + lockups ---------- */
+.lockup{display:flex;align-items:center;gap:12px;direction:ltr;justify-content:flex-end}
+.lockup .lic{width:54px;height:54px;border-radius:15px;overflow:hidden;flex:none;box-shadow:0 10px 22px -10px rgba(0,0,0,.45)}
+.lockup .lic svg{display:block;width:100%;height:100%}
+.lockup .wlogo{margin:0;color:#fff!important;font:700 38px/1 Fredoka,Rubik,sans-serif}
+.lockup .wlogo i{color:var(--sun)!important;font-style:normal}
+.splash{background:linear-gradient(160deg,#14C2D6,#0A8FA3)}
+.splash .lockup{animation:pul 1.4s ease-in-out infinite}
+.authtop .lockup{position:relative;z-index:1}
+.authtop .lockup .lic{width:46px;height:46px;border-radius:13px}
+.authtop .lockup .wlogo{font-size:32px}
+/* welcome = lockup 2 on the sea */
+.welcome{background:linear-gradient(170deg,#14C2D6 0%,#0A8FA3 100%);color:#fff;padding:0;justify-content:flex-end}
+.welcome .wph{height:52%}
+.welcome .wph::after{background:linear-gradient(180deg,rgba(20,194,214,0) 40%,#11B3C8 100%)}
+.welcome .sand{display:none}
+.wbody{position:relative;z-index:1;padding:0 22px 36px}
+.welcome h2,.welcome p{color:#fff}
+.welcome h2{font-size:38px;line-height:1.08;margin:16px 0 10px}
+.welcome p{opacity:.92}
+.welcome .btn{background:var(--co);color:#fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.45)}
+.welcome .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.65)}
+/* header = lockup 1 */
+.hlogo{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.hwm{direction:ltr}.hwm i{font-style:normal;color:var(--co)}
+.hlogo small{display:none;font:500 12px Rubik,sans-serif;color:var(--mut);letter-spacing:0}
+@media(min-width:761px){
+  .hlogo small{display:block}
+  .welcome{background:linear-gradient(170deg,#14C2D6,#0A8FA3);padding:60px 7vw 60px calc(50% + 6vw);justify-content:center}
+  .welcome .wph{height:auto}
+  .welcome .wph::after{background:none}
+  .wbody{padding:0;max-width:480px}
+  .lockup{justify-content:flex-end}
+  .lockup .lic{width:68px;height:68px;border-radius:19px}
+  .lockup .wlogo{font-size:52px}
+  .welcome h2{font-size:clamp(42px,4.4vw,62px)}
+}
+#scr.s-welcome{scrollbar-gutter:auto}
