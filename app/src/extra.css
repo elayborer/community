@@ -300,3 +300,37 @@ h2 .ic{width:1.15em;height:1.15em}
   .welcome h2{font-size:clamp(42px,4.4vw,62px)}
 }
 #scr.s-welcome{scrollbar-gutter:auto}
+
+/* ---------- full-width desktop ---------- */
+@media(min-width:761px){
+  .s-home .wrap,.s-cat .wrap{max-width:none}
+  .hin{max-width:none;padding-inline:clamp(24px,4vw,64px)}
+  .s-home .wv,.s-cat .wv{border-radius:0 0 48px 48px;margin-top:0}
+  .s-home .wv .pad{padding-inline:clamp(24px,4vw,64px)}
+  .s-home .wv h2{font-size:clamp(42px,3.6vw,60px)}
+  .s-home .wv .wart{width:760px}
+  .ch,.idh{padding-inline:clamp(24px,4vw,64px)}
+  .crail,.idrail{padding-inline:clamp(24px,4vw,64px);scroll-padding-inline:clamp(24px,4vw,64px)}
+  .s-home h3,.s-cat h3{padding-inline:clamp(24px,4vw,64px)}
+  .feed{padding-inline:clamp(24px,4vw,64px);grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
+  .city{padding-inline:clamp(24px,4vw,64px)}
+  .mosaic{grid-auto-rows:clamp(200px,15vw,300px)}
+  .hero,.hoodbox,.empty-hero,.about,.hostcta{margin-inline:clamp(24px,4vw,64px)}
+  .about .abph{min-height:520px}
+  .rail{padding-inline:clamp(24px,4vw,64px)}
+  .s-cat .pad{padding-inline:clamp(24px,4vw,64px)}
+  .s-cat .top{padding-inline:clamp(24px,4vw,64px)}
+  /* soft full-bleed bands so the width feels intentional */
+  .ideas{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--sea) 7%,transparent) 30%,transparent);padding:20px 0 10px}
+}
+@media(min-width:761px){
+  .s-home .wrap,.s-cat .wrap{max-width:1920px}
+  .hin{max-width:1920px}
+  #scr.s-home,#scr.s-cat{scrollbar-gutter:auto}
+  /* bigger Tel Aviv gallery */
+  .mosaic{grid-auto-rows:clamp(240px,19vw,380px);gap:16px}
+  .mosaic figure{border-radius:26px}
+  .mosaic figcaption{font-size:19px;bottom:18px;right:20px}
+  .city .tagl{font-size:clamp(32px,2.8vw,46px)}
+}
+@media(max-width:760px){.mosaic{grid-auto-rows:150px}}
