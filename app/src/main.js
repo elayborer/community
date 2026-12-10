@@ -29,7 +29,8 @@ const BRING={talk:['סקרנות','דעה משלך'],jobs:['קורות חיים'
 const REASONS=['תוכן פוגעני או לא הולם','ספאם או פרסומת','מפגש מסוכן','התחזות','אחר'];
 
 const S={ready:false,user:null,me:null,scr:'welcome',step:0,events:[],evMap:{},cat:null,hoodF:null,ev:null,from:'home',pub:null,toast:'',msgs:[],members:[],stats:{people:null},confirm:null,rep:false,authMode:'up',err:'',busy:false,after:null,admin:{reports:[]},legal:null};
-const blankMe=()=>({name:'',cats:[],hoods:[],cost:'any',avail:[],radius:15,age:'',photo:'',saved:[]});
+const blankMe=()=>({name:'',cats:[],hoods:[],cost:'any',avail:[],radius:15,age:'',photo:'',saved:[],blocked:[]});
+const blk=()=>(S.me&&S.me.blocked)||[];
 let unsubEvents=null,unsubMsgs=null;
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -68,7 +69,7 @@ function card(e){const left=e.cap-e.n,hot=left>0&&left<=3,sv=saved(e.id),w=why(e
  <div class="xf">${e.hostName?`<span class="xhost">${avatar(e.hostName,e.hostPhoto,'xa')}${esc(e.hostName)}</span>`:''}${avs(e)}<span class="xn">${e.n}/${e.cap}</span><span class="xl ${hot||left<=0?'low':''}">${left<=0?'מלא':hot?'נשארו '+left:'יש מקום'}</span></div></div></div>`}
 function row(e){const left=e.cap-e.n;return `<button class="row" data-a="open" data-id="${esc(e.id)}">${img(e,'img')}</div><div><div class="t">${esc(e.t)}</div><div class="m">${esc(when(e))} · ${esc(e.hood)}</div><div class="m">${price(e)} · ${left>0?'נשארו '+left+' מקומות':'מלא'}${e.host===S.user?.uid?' · <b style="color:var(--sea)">המפגש שלך</b>':''}</div></div></button>`}
 const topBar=back=>back?`<div class="top"><button class="back" data-a="${back}" aria-label="חזרה">→</button></div>`:'';
-const HDR=new Set(['home','cat','ev','mine','profile','admin','legal']);
+const HDR=new Set(['home','cat','ev','mine','profile','admin','legal','blocked']);
 function header(){const acc=S.user?`<button class="avb" data-a="profile" aria-label="הפרופיל שלי">${avatar(S.me?.name,S.me?.photo,'av')}</button>`:`<button class="xgh hlogin" data-a="login">כניסה</button>`;
  const links=`${S.user?`<button class="xgh" data-a="mine">המפגשים שלי</button>`:`<button class="xlt" data-a="start">הרשמה</button>`}<button class="xgh" data-a="about">ספרו לנו על עצמכם</button>`;
  const hood=S.me?.hoods?.[0];
@@ -179,7 +180,7 @@ function catV(){const c=S.hoodF?{e:'📍',n:S.hoodF}:C[S.cat],l=S.events.filter(
 
 function evV(){const e=S.evMap[S.ev];if(!e)return topBar('home')+`<p class="empty">המפגש לא נמצא. אולי הוא נמחק.</p><div class="pad"><button class="btn" data-a="home">לפיד</button></div>`;
  const j=joined(e),mine=S.user&&e.host===S.user.uid,left=e.cap-e.n,cf=S.confirm;
- const actions=mine?`<div class="evact"><button class="chip" data-a="share">🔗 שיתוף</button><button class="chip danger" data-a="delev">${cf==='del'?'בטוח? לחצו שוב למחיקה':'🗑️ מחיקת המפגש'}</button></div>`:`<div class="evact"><button class="chip" data-a="share">🔗 שיתוף</button>${j?`<button class="chip" data-a="leave">${cf==='leave'?'בטוח? לחצו שוב':'🚪 ביטול השתתפות'}</button>`:''}<button class="chip" data-a="report">🚩 דיווח</button>${isAdmin()?`<button class="chip danger" data-a="delev">${cf==='del'?'בטוח? לחצו שוב':'🗑️ מחיקה (מנהל)'}</button>`:''}</div>`;
+ const actions=mine?`<div class="evact"><button class="chip" data-a="share">🔗 שיתוף</button><button class="chip danger" data-a="delev">${cf==='del'?'בטוח? לחצו שוב למחיקה':'🗑️ מחיקת המפגש'}</button></div>`:`<div class="evact"><button class="chip" data-a="share">🔗 שיתוף</button>${j?`<button class="chip" data-a="leave">${cf==='leave'?'בטוח? לחצו שוב':'🚪 ביטול השתתפות'}</button>`:''}<button class="chip" data-a="report">🚩 דיווח</button><button class="chip" data-a="blkask" data-v="${esc(e.host)}" data-n="${esc(e.hostName)}">🚫 חסימת המארגן/ת</button>${isAdmin()?`<button class="chip danger" data-a="delev">${cf==='del'?'בטוח? לחצו שוב':'🗑️ מחיקה (מנהל)'}</button>`:''}</div>`;
  const rep=S.rep?`<div class="repbox"><b>מה הבעיה?</b><div class="chips">${REASONS.map(r=>`<button class="chip" data-a="repsend" data-v="${esc(r)}">${esc(r)}</button>`).join('')}</div></div>`:'';
  const ppl=S.members.length?`<div class="mlist">${S.members.map(p=>`<span>${avatar(p.name,p.photo)}${esc(p.name)}${p.id===e.host?' <small>מארגן/ת</small>':''}</span>`).join('')}</div>`:'';
  return `${img(e,'dimg')}<button class="back" data-a="${S.from||'home'}" aria-label="חזרה">→</button>${S.user?`<button class="heart big ${saved(e.id)?'on':''}" data-a="save" data-id="${esc(e.id)}" aria-label="שמירה">${saved(e.id)?'♥':'♡'}</button>`:''}${dst(e)}</div><div class="pad"><span class="chip" style="font-size:13px;padding:4px 12px;display:inline-block">${C[e.cat]?.n||''}${e.kind==='rec'?' · קבוע':''}</span><h2 style="margin-top:10px">${esc(e.t)}</h2>
@@ -190,9 +191,9 @@ function evV(){const e=S.evMap[S.ev];if(!e)return topBar('home')+`<p class="empt
  <div class="foot">${j||mine?`<button class="btn" data-a="chat">💬 הצ׳אט של המפגש</button>`:left>0?`<button class="btn" data-a="join" ${S.busy?'disabled':''}>${S.user?'אני מצטרף/ת':'כניסה והצטרפות'}</button>`:`<button class="btn" disabled>המפגש מלא</button>`}</div>`}
 
 function chatV(){const e=S.evMap[S.ev];if(!e)return evV();const me=S.user.uid;let lastDay='';
- const rows=S.msgs.map(x=>{const t=x.at?.toDate?x.at.toDate():new Date();const dl=ymd(t);const sep=dl!==lastDay?`<div class="msg sys">${dl===ymd(new Date())?'היום':t.getDate()+'.'+(t.getMonth()+1)}</div>`:'';lastDay=dl;const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+ const rows=S.msgs.filter(x=>!blk().includes(x.u)).map(x=>{const t=x.at?.toDate?x.at.toDate():new Date();const dl=ymd(t);const sep=dl!==lastDay?`<div class="msg sys">${dl===ymd(new Date())?'היום':t.getDate()+'.'+(t.getMonth()+1)}</div>`:'';lastDay=dl;const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
   if(x.sys)return sep+`<div class="msg sys">${esc(x.n)} ${esc(x.x)}</div>`;
-  const mine=x.u===me;return sep+`<div class="msg ${mine?'me':''}">${mine?'':`<b>${esc(x.n)}${x.u===e.host?' · מארגן/ת':''}</b>`}${esc(x.x)}<time>${hm}</time></div>`}).join('');
+  const mine=x.u===me;return sep+`<div class="msg ${mine?'me':''}">${mine?'':`<b data-a="blkask" data-v="${esc(x.u)}" data-n="${esc(x.n)}" title="אפשרויות">${esc(x.n)}${x.u===e.host?' · מארגן/ת':''}</b>`}${esc(x.x)}<time>${hm}</time></div>`}).join('');
  return `<div class="top" style="border-bottom:1px solid var(--line)"><button class="back" data-a="open" data-id="${esc(e.id)}" aria-label="חזרה">→</button><div style="flex:1;margin-right:12px;min-width:0"><b class="ell">${esc(e.t)}</b><div class="sub" style="margin:0;font-size:13px">${e.n} משתתפים · ${esc(when(e))}</div></div></div><div class="chat">${rows||'<div class="msg sys">כאן מתאמים את המפגש. תגידו שלום 👋</div>'}<div style="height:80px"></div></div><form class="send" id="sendf"><input id="mx" placeholder="הודעה לקבוצה" autocomplete="off" maxlength="1000"><button aria-label="שליחה">↑</button></form>`}
 
 function mineV(){const u=S.user?.uid;const mine=S.events.filter(e=>e.host===u),jn=S.events.filter(e=>e.host!==u&&(e.members||[]).includes(u)),sv=S.events.filter(e=>saved(e.id)&&!(e.members||[]).includes(u));
@@ -201,23 +202,24 @@ function mineV(){const u=S.user?.uid;const mine=S.events.filter(e=>e.host===u),j
 
 function profileV(){const m=S.me||blankMe(),cf=S.confirm;return topBar('home')+`<div class="pad" style="padding-top:0;text-align:center">${avatar(m.name,m.photo,'dav')}<h2>${esc(m.name)}</h2><p class="sub">${esc(S.user?.email||'')}</p></div>
  <div class="pad"><div class="sum" style="box-shadow:0 8px 20px -16px rgba(16,50,74,.45)"><div><small>תחומים</small>${m.cats.map(c=>`<span>${C[c].e} ${C[c].n}</span>`).join('')}</div><div><small>אזור</small>${m.hoods.map(h=>`<span>📍 ${esc(h)}</span>`).join('')}</div></div>
- <div class="menu"><button data-a="editprefs">✏️ עריכת הפרופיל וההעדפות</button>${isAdmin()?'<button data-a="admin">🛠️ ניהול</button>':''}<button data-a="legal" data-v="terms">📄 תנאי שימוש</button><button data-a="legal" data-v="privacy">🔒 מדיניות פרטיות</button><button data-a="logout">🚪 יציאה</button><button class="danger" data-a="delacc">${cf==='acc'?'בטוח? כל הפרטים יימחקו. לחצו שוב':'🗑️ מחיקת החשבון'}</button></div></div>`+nav()}
+ <div class="menu"><button data-a="editprefs">✏️ עריכת הפרופיל וההעדפות</button>${isAdmin()?'<button data-a="admin">🛠️ ניהול</button>':''}<button data-a="legal" data-v="terms">📄 תנאי שימוש</button><button data-a="legal" data-v="privacy">🔒 מדיניות פרטיות</button>${blk().length?`<button data-a="blocked">🚫 משתמשים חסומים (${blk().length})</button>`:''}<button data-a="logout">🚪 יציאה</button><button class="danger" data-a="delacc">${cf==='acc'?'בטוח? כל הפרטים יימחקו. לחצו שוב':'🗑️ מחיקת החשבון'}</button></div></div>`+nav()}
 
 function adminV(){const r=S.admin.reports;return topBar('profile')+`<div class="pad" style="padding-top:0"><h2>ניהול</h2><div class="stats" style="margin:12px 0"><div><b>${S.events.length}</b>מפגשים</div><div><b>${S.stats.people??'…'}</b>משתמשים</div><div><b>${r.length}</b>דיווחים</div></div>
  <h3 style="margin:18px 0 8px">דיווחים</h3>${r.length?r.map(x=>{const e=S.evMap[x.ev];return `<div class="adm"><b>${esc(e?e.t:'מפגש שנמחק')}</b><small>${esc(x.reason)} · ${x.at?.toDate?x.at.toDate().toLocaleString('he-IL'):''}</small><div class="chips">${e?`<button class="chip" data-a="open" data-id="${esc(x.ev)}">פתיחה</button>`:''}<button class="chip" data-a="repdel" data-v="${esc(x.id)}">סגירת הדיווח</button></div></div>`}).join(''):'<p class="sub">אין דיווחים פתוחים 🎉</p>'}
  <h3 style="margin:18px 0 8px">כל המפגשים</h3><div class="list" style="padding:0">${S.events.map(row).join('')||'<p class="sub">אין עדיין</p>'}</div></div><div style="height:30px"></div>`}
 
+function blockedV(){const l=blk();return topBar('profile')+`<div class="pad" style="padding-top:0"><h2>משתמשים חסומים</h2><p class="sub">לא תראה/י את המפגשים וההודעות שלהם. אפשר לבטל חסימה בכל רגע.</p><div class="menu">${l.map(id=>`<button data-a="unblk" data-v="${esc(id)}">${esc(S.bnames?.[id]||'משתמש/ת')} <small style="color:var(--sea);float:left">ביטול חסימה</small></button>`).join('')||'<button disabled>אין משתמשים חסומים</button>'}</div></div><div style="height:30px"></div>`}
 function legalV(){const k=S.legal,L=LEGAL[k];return topBar(S.user?(S.prevScr||'home'):'welcome')+`<div class="pad legalp" style="padding-top:0"><h2>${L.title}</h2><p class="sub">עודכן: ${LEGAL.updated}</p>${L.body}<p class="sub">שאלות? ${LEGAL.operator} · ${LEGAL.email}</p></div><div style="height:30px"></div>`}
 
 /* ---------- render ---------- */
-function render(){if(!S.ready)return;const _mx=$('mx'),_mv=_mx?_mx.value:'',_mf=_mx&&document.activeElement===_mx;const _q=$('xq'),_qf=_q&&document.activeElement===_q,_qs=_q?_q.selectionStart:0;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
- $('scr').className='s-'+S.scr;$('scr').innerHTML=(HDR.has(S.scr)?header():'')+'<div class="wrap">'+v()+'</div>'+(S.scr==='home'&&S.sug?sugV():'')+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
+function render(){if(!S.ready)return;const _mx=$('mx'),_mv=_mx?_mx.value:'',_mf=_mx&&document.activeElement===_mx;const _q=$('xq'),_qf=_q&&document.activeElement===_q,_qs=_q?_q.selectionStart:0;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV,blocked:blockedV}[S.scr]||home;
+ $('scr').className='s-'+S.scr;$('scr').innerHTML=(HDR.has(S.scr)?header():'')+'<div class="wrap">'+v()+'</div>'+(S.scr==='home'&&S.sug?sugV():'')+(S.blk?`<div class="xdlg" role="dialog" aria-label="חסימה"><div><b>לחסום את ${esc(S.blk.n||'המשתמש/ת')}?</b><p>לא תראה/י יותר את המפגשים וההודעות שלו/ה. נעדכן גם את הצוות, כדי שנבדוק אם צריך לטפל.</p><button class="btn" data-a="blkdo">חסימה</button><button class="btn ghost" data-a="blkno">ביטול</button></div></div>`:'')+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
  bindFile('pph',1000,false,u=>{S.pub.ph=u});bindFile('mph',256,true,u=>{S.draft.photo=u});
  const hq=$('hq');if(hq)hq.oninput=()=>{const q=hq.value.trim();document.querySelectorAll('[data-h]').forEach(c=>c.hidden=!!q&&!c.dataset.h.includes(q));document.querySelectorAll('.area').forEach(a=>a.hidden=![...a.querySelectorAll('[data-h]')].some(c=>!c.hidden))};
  const xq=$('xq');if(xq){if(_qf){xq.focus();try{xq.setSelectionRange(_qs,_qs)}catch(e){}}xq.oninput=()=>{S.q=xq.value;if(S.scr!=='home'){S.scr='home';render();$('scr').scrollTop=0}else keep(render)};xq.onkeydown=ev=>{if(ev.key==='Escape'){S.q='';keep(render)}}}
  const rd=$('rad');if(rd)rd.oninput=()=>{S.draft.radius=+rd.value;$('rv').textContent=rd.value+' דק׳'};
  const emf=$('emf');if(emf)emf.onsubmit=ev=>{ev.preventDefault();emailAuth($('em').value.trim(),$('pw').value)};
- const n=$('scr').querySelector('.nav,.foot,.send');if(n)$('nav').appendChild(n);
+ const n=$('scr').querySelector('.nav,.foot,.send');if(n)$('nav').appendChild(n);const dl=$('scr').querySelector('.xdlg');if(dl)$('nav').appendChild(dl);
  if(S.scr==='chat'){const sc=$('scr');sc.scrollTop=sc.scrollHeight;if(_mv&&$('mx')){$('mx').value=_mv}if(_mf)$('mx').focus();$('sendf').onsubmit=ev=>{ev.preventDefault();sendMsg()}}
  [['nm',v=>S.draft.name=v],['pt',v=>S.pub.t=v],['pd',v=>S.pub.d=v],['ptm',v=>S.pub.time=v],['psp',v=>S.pub.spot=v],['ppr',v=>S.pub.price=v],['pdt',v=>S.pub.date=v]].forEach(([id,f])=>{const el=$(id);if(el)el.oninput=el.onchange=()=>{f(el.value);const b=$('nav').querySelector('[data-a=fnext],[data-a=pnext]');if(b)b.disabled=!(S.scr==='onb'?ONBOK[S.step]():PUB[S.step]()[3]())}});
 }
@@ -233,12 +235,13 @@ let tt;function flash(t){S.toast=t;keep(render);clearTimeout(tt);tt=setTimeout((
 const fail=(err,t)=>{console.error(err);S.busy=false;flash(t||'משהו השתבש. נסו שוב.')};
 
 /* ---------- data ---------- */
-function listenEvents(){if(unsubEvents)return;unsubEvents=onSnapshot(query(collection(db,'events'),orderBy('at','desc'),limit(300)),snap=>{S.events=snap.docs.map(d=>({id:d.id,...d.data()}));S.evMap=Object.fromEntries(S.events.map(e=>[e.id,e]));if(!['onb','pub','auth'].includes(S.scr))keep(render);sugLater()},err=>console.error(err))}
+function refilter(){const b=blk();S.events=(S.raw||[]).filter(e=>!b.includes(e.host));S.evMap=Object.fromEntries(S.events.map(e=>[e.id,e]))}
+function listenEvents(){if(unsubEvents)return;unsubEvents=onSnapshot(query(collection(db,'events'),orderBy('at','desc'),limit(300)),snap=>{S.raw=snap.docs.map(d=>({id:d.id,...d.data()}));refilter();if(!['onb','pub','auth'].includes(S.scr))keep(render);sugLater()},err=>console.error(err))}
 async function loadStats(){try{const c=await getCountFromServer(collection(db,'profiles'));S.stats.people=c.data().count;keep(render)}catch(e){S.stats.people='—'}}
 async function loadMembers(){S.members=[];const e=S.evMap[S.ev];if(!e||!S.user||!(joined(e)||e.host===S.user.uid))return;try{const ids=(e.members||[]).slice(0,40);const ps=await Promise.all(ids.map(id=>getDoc(doc(db,'profiles',id)).then(d=>d.exists()?{id,...d.data()}:null).catch(()=>null)));if(S.ev===e.id&&S.scr==='ev'){S.members=ps.filter(Boolean);keep(render)}}catch(err){console.error(err)}}
 
 onAuthStateChanged(auth,async u=>{S.user=u;S.me=null;S.adminOk=false;S.busy=false;S.err="";
- if(u){try{const d=await getDoc(doc(db,'users',u.uid));if(d.exists())S.me={...blankMe(),...d.data()}}catch(e){console.error(e)}loadStats();if(u.emailVerified)getDocs(query(collection(db,'reports'),limit(1))).then(()=>{S.adminOk=true;keep(render)}).catch(()=>{})}else S.adminOk=false;
+ if(u){try{const d=await getDoc(doc(db,'users',u.uid));if(d.exists())S.me={...blankMe(),...d.data()};refilter()}catch(e){console.error(e)}loadStats();if(u.emailVerified)getDocs(query(collection(db,'reports'),limit(1))).then(()=>{S.adminOk=true;keep(render)}).catch(()=>{})}else S.adminOk=false;
  S.ready=true;listenEvents();
  const hash=location.hash.match(/^#e\/([\w-]+)/);
  if(u&&!S.me){S.draft={...blankMe(),name:(u.displayName||'').split(' ')[0]||'',photo:safeUrl(u.photoURL)?u.photoURL:''};S.step=1;return go('onb')}
@@ -253,7 +256,7 @@ async function emailAuth(em,pw){S.err='';S.busy=true;render();
  catch(e){S.busy=false;const c=e.code||'';S.err=c.includes('email-already-in-use')?'המייל הזה כבר רשום. נסו "כניסה".':c.includes('weak-password')?'הסיסמה קצרה מדי (לפחות 6 תווים).':c.includes('invalid-email')?'המייל לא תקין.':c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found')?'מייל או סיסמה לא נכונים.':c.includes('too-many-requests')?'יותר מדי ניסיונות. נסו שוב בעוד כמה דקות.':'משהו השתבש. נסו שוב.';render()}}
 
 async function saveProfile(){const m=S.draft,u=S.user;S.busy=true;render();
- const prefs={name:m.name.trim(),cats:m.cats,hoods:m.hoods,cost:m.cost,avail:m.avail,radius:m.radius,age:m.age,photo:m.photo||'',saved:S.me?.saved||[]};
+ const prefs={name:m.name.trim(),cats:m.cats,hoods:m.hoods,cost:m.cost,avail:m.avail,radius:m.radius,age:m.age,photo:m.photo||'',saved:S.me?.saved||[],blocked:S.me?.blocked||[]};
  try{await setDoc(doc(db,'users',u.uid),prefs);await setDoc(doc(db,'profiles',u.uid),{name:prefs.name,photo:prefs.photo,at:serverTimestamp()});S.me={...blankMe(),...prefs};S.busy=false;loadStats();return true}catch(e){fail(e,'השמירה לא הצליחה. נסו שוב.');return false}}
 
 async function publish(){const e=draftEv(),u=S.user;S.busy=true;render();
@@ -267,6 +270,11 @@ async function delEvent(){const e=S.evMap[S.ev];try{await deleteDoc(doc(db,'even
 function openChat(){const e=S.evMap[S.ev];S.msgs=[];go('chat');if(unsubMsgs)unsubMsgs();unsubMsgs=onSnapshot(query(collection(db,'events',e.id,'msgs'),orderBy('at'),limitToLast(300)),snap=>{S.msgs=snap.docs.map(d=>({id:d.id,...d.data({serverTimestamps:'estimate'})}));if(S.scr==='chat')render()},err=>fail(err,'אין גישה לצ׳אט הזה.'))}
 async function sendMsg(){const i=$('mx'),x=i.value.trim();if(!x)return;i.value='';try{await addDoc(collection(db,'events',S.ev,'msgs'),{u:S.user.uid,n:S.me.name,x,at:serverTimestamp()})}catch(err){fail(err,'ההודעה לא נשלחה.')}setTimeout(()=>$('mx')?.focus(),0)}
 async function toggleSave(id){if(!S.user){S.authMode='up';return go('auth')}const s=S.me.saved||[];const on=s.includes(id);S.me.saved=on?s.filter(x=>x!==id):[...s,id];keep(render);if(!on)flash('נשמר במפגשים שלי');try{await updateDoc(doc(db,'users',S.user.uid),{saved:S.me.saved})}catch(err){console.error(err)}}
+async function blockUser(){const x=S.blk;S.blk=null;if(!x||!S.me)return keep(render);S.me.blocked=[...new Set([...blk(),x.u])];refilter();
+ try{await updateDoc(doc(db,'users',S.user.uid),{blocked:S.me.blocked});addDoc(collection(db,'reports'),{ev:String(S.ev||'-').slice(0,60),by:S.user.uid,reason:'חסימת משתמש',at:serverTimestamp()}).catch(()=>{});
+  if(['ev','chat'].includes(S.scr)&&!S.evMap[S.ev])go('home');flash('החסימה בוצעה')}catch(err){fail(err)}}
+async function unblockUser(id){S.me.blocked=blk().filter(x=>x!==id);refilter();keep(render);try{await updateDoc(doc(db,'users',S.user.uid),{blocked:S.me.blocked});flash('החסימה בוטלה')}catch(err){fail(err)}}
+async function loadBNames(){S.bnames=S.bnames||{};await Promise.all(blk().map(id=>getDoc(doc(db,'profiles',id)).then(d=>{if(d.exists())S.bnames[id]=d.data().name}).catch(()=>{})));if(S.scr==='blocked')keep(render)}
 async function report(reason){try{await addDoc(collection(db,'reports'),{ev:S.ev,by:S.user.uid,reason,at:serverTimestamp()});S.rep=false;flash('תודה, הדיווח נשלח לצוות')}catch(err){fail(err)}}
 async function share(){const e=S.evMap[S.ev],url=location.origin+'/#e/'+e.id,text=e.t+' · community';try{if(navigator.share){await navigator.share({title:text,text:'בואו להצטרף: '+e.t,url});return}await navigator.clipboard.writeText(url);flash('הקישור הועתק 📋')}catch(err){if(err?.name!=='AbortError')flash(url)}}
 async function loadAdmin(){try{const s=await getDocs(query(collection(db,'reports'),orderBy('at','desc'),limit(100)));S.admin.reports=s.docs.map(d=>({id:d.id,...d.data()}));keep(render)}catch(err){fail(err,'אין הרשאת ניהול')}}
@@ -277,6 +285,11 @@ $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  if(a!=='menu'&&S.menu)S.menu=false;
  if(a==='rs'){const[id,dir]=v.split(':');const r=$(id);if(r)r.scrollBy({left:(+dir)*Math.max(240,r.clientWidth*.8),behavior:'smooth'})}
  else if(a==='filt'){S.f=v;keep(render)}
+ else if(a==='blkask'){if(!S.user){S.authMode='up';return go('auth')}if(v===S.user.uid)return;S.blk={u:v,n:b.dataset.n||''};keep(render)}
+ else if(a==='blkno'){S.blk=null;keep(render)}
+ else if(a==='blkdo')blockUser();
+ else if(a==='unblk')unblockUser(v);
+ else if(a==='blocked'){go('blocked');loadBNames()}
  else if(a==='sugx'||a==='sugo'){const id=S.sug?.id;try{const s2=JSON.parse(sessionStorage.getItem('sugSeen')||'[]');s2.push(id);sessionStorage.setItem('sugSeen',JSON.stringify(s2))}catch(e){}S.sug=null;if(a==='sugo'){S.ev=id;S.from='home';go('ev')}else keep(render)}
  else if(a==='qclr'){S.q='';go('home')}
  else if(a==='idea'){S.idOpen=S.idOpen===+v?null:+v;keep(render)}
