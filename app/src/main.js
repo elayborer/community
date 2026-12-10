@@ -1,5 +1,6 @@
 import './style.css';
 import './extra.css';
+import './v2.css';
 import { initializeApp } from 'firebase/app';
 import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithRedirect, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, deleteUser } from 'firebase/auth';
 import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, getDocs, orderBy, limit, limitToLast, serverTimestamp, arrayUnion, arrayRemove, increment, getCountFromServer } from 'firebase/firestore';
@@ -23,7 +24,7 @@ const SLOTS=['בוקר','צהריים','ערב'];
 const COLS=['#FF6B3D','#00A6C0','#8B6CF0','#F28C28','#3D7BE0','#E5487D'];
 const CATDESC={sport:'מחפשים עוד שחקנים לכדורעף, כדורגל או טניס? פה מוצאים שותפים למשחק.',fit:'יוגה, פילאטיס ואימונים בקבוצה, בגינה, על הגג או בסטודיו ליד הבית.',read:'מועדוני קריאה, הרצאות והצגות. כי תרבות שווה יותר כשחווים אותה ביחד.',talk:'מעגלי שיחה ודיונים פתוחים על מה שמעניין אותנו, בלי שיפוטיות.',study:'קבוצות למידה, תרגול שפות ולמידה משותפת לקראת מבחנים.',jobs:'דרושים עובדים לעבודה. עסקים בעיר מוצאים כאן עובדים מהשכונה.',startup:'שותפים לרעיון, נטוורקינג וחברות סטארטאפ. מוצאים עם מי לבנות את הדבר הבא.',food:'שוב מסעדה רגילה? הפעם בסטייל אחר: ארוחה או ערב בישול בסלון של מישהו מהעיר.',deliv:'נוסעים למקום מסוים ויכולים להביא משהו? או צריכים שיביאו לכם? מתאמים כאן.',sale:'מכירות בדירה, החלפת בגדים ורהיטים. מה שכבר לא צריך אצלך, מישהו בשכונה מחפש.',music:'מנגן/ת כל היום בבית ומחפש/ת אנשים לג׳מג׳ומים? בוא/י להצטרף ללהקה.',work:'קרמיקה, ציור, צילום ובישול. לומדים משהו חדש עם עוד אנשים.',out:'בר, הופעה או סתם בירה בשקיעה. מוצאים חברה ליציאה.',party:'מסיבות גג, מסיבות בית ומסיבות חוף. כי תל אביב לא הולכת לישון מוקדם.',vol:'ניקיון חופים, חלוקת מזון ועזרה לשכנים. עושים טוב ביחד.'};
 const CATHOST={sport:'חסרים לך שחקנים? פתח/י משחק קבוע, והקבוצה תתמלא.',fit:'מאמן/ת? פתח/י שיעור קבוע ובנה/י קהילה של מתאמנים מהשכונה.',read:'בחר/י ספר, קבע/י ערב, ותן/י לאחרים להצטרף לשיחה.',talk:'יש נושא שבוער בך? פתח/י מעגל שיח והזמן/י את העיר לדבר עליו.',study:'מתקשה ללמוד לתואר או לקורס? מצא/י שותפים, וביחד תלמדו.',jobs:'יש לך עסק? פרסם/י משרה ומצא/י עובדים שגרים קרוב.',startup:'יש לך רעיון? פתח/י מפגש יזמים ומצא/י שותפים לדרך.',food:'אוהב/ת לבשל? ארח/י ערב אוכל, בחינם או בתשלום.',deliv:'נוסע/ת ממילא? פרסם/י, ועזור/י לשכנים להעביר דברים בדרך.',sale:'הארון מלא? פתח/י מכירה בדירה ותן/י לבגדים חיים חדשים.',music:'מנגן/ת? פתח/י ג׳אם קבוע ומצא/י את הלהקה הבאה שלך.',work:'יודע/ת לעשות משהו טוב? העבר/י סדנה ולמד/י אחרים.',out:'יוצא/ת הערב? פרסם/י, ומי שמתחבר לוייב יצטרף.',party:'מארגן/ת מסיבה? פרסם/י אותה ותמלא/י את הרחבה.',vol:'רוצה לעשות טוב? פתח/י יוזמת התנדבות, ואנשים יצטרפו.'};
-const CATPH={talk:'books',jobs:'sky',startup:'loft',party:'party',deliv:'loft',study:'books',sport:'volley',fit:'yoga',read:'books',food:'pizza',sale:'clothes',music:'guitar',work:'facade',out:'party',vol:'jaffa'};
+const CATPH={talk:'books',jobs:'sky',startup:'gallery',party:'party',deliv:'loft',study:'books',sport:'spike',fit:'yogahome',read:'books',food:'pizza',sale:'clothes',music:'band',work:'paint',out:'party',vol:'volunteer'};
 const BRING={talk:['סקרנות','דעה משלך'],jobs:['קורות חיים','שאלות על המשרה'],startup:['לפטופ','הרעיון שלך','כרטיסי ביקור'],party:['מצב רוח טוב','משהו לשתות','תעודה מזהה'],study:['מחברת או לפטופ','חומר הלימוד','מטען'],deliv:['כתובת מדויקת (בצ׳אט)','שקית או ארגז','ביט או מזומן'],sport:['מים','כובע','בגד ים'],fit:['מזרן או מגבת','מים','בגדים נוחים'],read:['את הספר','סקרנות'],sale:['שקית','מזומן או ביט'],food:['מנה אחת','משהו לשתות'],music:['כלי נגינה','קול'],work:['בגדים שלא חבל עליהם'],out:['מצב רוח טוב'],vol:['כובע','קרם הגנה','בקבוק מים']};
 const REASONS=['תוכן פוגעני או לא הולם','ספאם או פרסומת','מפגש מסוכן','התחזות','אחר'];
 
@@ -58,15 +59,23 @@ const dst=e=>`<span class="ds"><b>${e.kind==='rec'?'קבוע':esc(dateLbl(e.date
 const saved=id=>!!(S.me&&S.me.saved&&S.me.saved.includes(id));
 const joined=e=>!!(S.user&&(e.members||[]).includes(S.user.uid));
 
-function card(e){const left=e.cap-e.n,pct=Math.min(100,e.n/e.cap*100),hot=left>0&&left<=3,sv=saved(e.id);
- return `<div class="ev" role="button" tabindex="0" data-a="open" data-id="${esc(e.id)}">${img(e,'img')}<span class="tag">${price(e)}</span>${hot?'<span class="tag hot">🔥 מתמלא מהר</span>':''}<button class="heart ${sv?'on':''}" data-a="save" data-id="${esc(e.id)}" aria-label="שמירה">${sv?'♥':'♡'}</button>${dst(e)}</div><div class="b"><div class="t">${esc(e.t)}</div><div class="meta"><span>📍 ${esc(e.hood)}</span><span>🕖 ${esc(when(e))}</span><span>${e.lvl==='לכולם'?'👋 לכולם':'🎯 '+esc(e.lvl)}</span></div><div class="ppl">${avs(e)}<span>${e.n} ${e.n===1?'משתתף/ת':'מצטרפים'}</span><span class="left">${left>0?'נשארו '+left:'מלא'}</span></div><div class="bar"><i style="width:${pct}%"></i></div>${why(e)?`<div class="why">✨ ${why(e)}</div>`:''}</div></div>`}
+const SV={pin:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',arrow:'<path d="M15 6l-6 6 6 6"/>'};
+const si=(k,c='si')=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true">${SV[k]}</svg>`;
+const whenS=e=>e.kind==='rec'?(e.rec||[]).map(d=>DAYS[d]).join(' + ')+' · '+e.time:dateLbl(e.date)+' · '+e.time;
+function card(e){const left=e.cap-e.n,hot=left>0&&left<=3,sv=saved(e.id),w=why(e);
+ return `<div class="xc" role="button" tabindex="0" data-a="open" data-id="${esc(e.id)}"><div class="xph" style="background-image:url('${evPhoto(e)}')"><span class="xpr">${price(e)}</span>${hot?'<span class="xhot">מתמלא מהר</span>':''}<button class="xhv ${sv?'on':''}" data-a="save" data-id="${esc(e.id)}" aria-label="שמירה">${si('heart')}</button><span class="xdt">${si('clock')}${esc(whenS(e))}</span></div>
+ <div class="xb"><div class="xt">${esc(e.t)}</div><div class="xm">${si('pin')}<span>${esc(e.hood)}</span><i></i><span>${C[e.cat]?.n||''}</span><i></i><span>${esc(e.lvl)}</span></div>${w?`<div class="xw">${w}</div>`:''}
+ <div class="xf">${e.hostName?`<span class="xhost">${avatar(e.hostName,e.hostPhoto,'xa')}${esc(e.hostName)}</span>`:''}${avs(e)}<span class="xn">${e.n}/${e.cap}</span><span class="xl ${hot||left<=0?'low':''}">${left<=0?'מלא':hot?'נשארו '+left:'יש מקום'}</span></div></div></div>`}
 function row(e){const left=e.cap-e.n;return `<button class="row" data-a="open" data-id="${esc(e.id)}">${img(e,'img')}</div><div><div class="t">${esc(e.t)}</div><div class="m">${esc(when(e))} · ${esc(e.hood)}</div><div class="m">${price(e)} · ${left>0?'נשארו '+left+' מקומות':'מלא'}${e.host===S.user?.uid?' · <b style="color:var(--sea)">המפגש שלך</b>':''}</div></div></button>`}
 const topBar=back=>back?`<div class="top"><button class="back" data-a="${back}" aria-label="חזרה">→</button></div>`:'';
 const HDR=new Set(['home','cat','ev','mine','profile','admin','legal']);
-function header(){const acc=S.user?`<button class="avb" data-a="profile" aria-label="הפרופיל שלי">${avatar(S.me?.name,S.me?.photo,'av')}</button>`:`<button class="hlogin" data-a="login">כניסה</button>`;
- const links=`${S.user?`<button data-a="mine">המפגשים שלי</button>`:`<button data-a="start">הרשמה</button>`}<button data-a="about">ספרו לנו על עצמכם</button><button class="hcta" data-a="pub"><span>＋</span> צרו קהילה</button>`;
- const drop=links+(S.user?'':`<button data-a="login">כניסה</button>`);
- return `<header class="hdr"><div class="hin"><button class="hlogo" data-a="home" aria-label="community, לדף הבית"><span class="hwm">communi<i>ty</i></span><small>מצטרפים, נפגשים, מתחברים.</small></button><nav class="hlinks">${links}</nav><div class="hend"><button class="hcta sm" data-a="pub">＋ צרו קהילה</button>${acc}<button class="hmenu" data-a="menu" aria-label="תפריט" aria-expanded="${!!S.menu}">${S.menu?'✕':'☰'}</button></div></div>${S.menu?`<nav class="hdrop">${drop}</nav>`:''}</header>`}
+function header(){const acc=S.user?`<button class="avb" data-a="profile" aria-label="הפרופיל שלי">${avatar(S.me?.name,S.me?.photo,'av')}</button>`:`<button class="xgh hlogin" data-a="login">כניסה</button>`;
+ const links=`${S.user?`<button class="xgh" data-a="mine">המפגשים שלי</button>`:`<button class="xlt" data-a="start">הרשמה</button>`}<button class="xgh" data-a="about">ספרו לנו על עצמכם</button>`;
+ const hood=S.me?.hoods?.[0];
+ return `<header class="xh"><div class="xin"><button class="xlogo" data-a="home" aria-label="community, לדף הבית"><span class="xic">${ICONB}</span><span><span class="hwm">communi<i>ty</i></span><small>מצטרפים, נפגשים, מתחברים.</small></span></button>
+ <button class="xloc" ${hood?`data-a="hood" data-v="${esc(hood)}"`:'data-a="about"'}>${si('pin')}<b>${esc(hood||'תל אביב')}</b>${hood?'<small>· תל אביב</small>':''}</button>
+ <label class="xs">${si('search')}<input id="xq" type="search" placeholder="מה בא לך לעשות? כדורעף, יוגה, מועדון קריאה…" value="${esc(S.q||'')}" autocomplete="off" enterkeyhint="search"></label>
+ <nav class="xlinks">${links}</nav><div class="xend"><button class="hcta" data-a="pub">+ צרו קהילה</button>${acc}<button class="hmenu" data-a="menu" aria-label="תפריט" aria-expanded="${!!S.menu}">${S.menu?'✕':'☰'}</button></div></div>${S.menu?`<nav class="hdrop">${links}${S.user?'':'<button data-a="login">כניסה</button>'}</nav>`:''}</header>`}
 const nav=on=>`<div class="nav"><button class="${on==='home'?'on':''}" data-a="home"><span class="i">⌂</span>בית</button><button class="plus" data-a="pub" aria-label="פרסום מפגש">+</button><button class="${on==='mine'?'on':''}" data-a="mine"><span class="i">💬</span>המפגשים שלי</button></div>`;
 const chips=(list,sel,key)=>`<div class="chips">${list.map(([v,l])=>`<button class="chip ${sel.includes(v)?'on':''}" data-a="tog" data-k="${key}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`;
 const ptiles=(sel,key)=>`<div class="ptiles">${CATS.map(c=>{const on=sel.includes(c[0]);return `<button class="pt ${on?'on':''}" data-a="tog" data-k="${key}" data-v="${c[0]}" style="background-image:linear-gradient(180deg,transparent 35%,rgba(10,30,45,.82)),url('/photos/${CATPH[c[0]]}-s.webp')"><span class="ck">${on?'✓':''}</span><b>${c[2]} ${c[1]}</b></button>`}).join('')}</div>`;
@@ -123,31 +132,48 @@ const IDEAS=[
  ['sale','clothes','תקועה עם מלא בגדים ורוצה לפתוח מכירת יד שנייה?','מפרסמים מכירה חד־פעמית ביד 2, מעלים תמונה של הבגדים ובוחרים תאריך ושעה. את הכתובת שולחים בצ׳אט רק למי שמגיע, ושם גם מתאמים מידות ומחירים.'],
  ['sport','run','רוצה להקים קבוצה לריצות בשקיעה?','פותחים קבוצה קבועה בספורט, למשל כל שני וחמישי ב־19:00 מהנמל. כותבים קצב ומרחק, כדי שכל אחד ידע אם זה בשבילו.'],
  ['food','pizza','התחלת לבשל ורוצה להזמין לערבי אוכל בתשלום?','מפרסמים ערב באוכל, כותבים מה בתפריט וקובעים מחיר למשתתף ומספר מקומות. התשלום עובר ישירות ביניכם, למשל בביט.'],
- ['vol','jaffa','רוצה לייצר מקום התנדבות?','מפרסמים בהתנדבות: ניקיון חוף, חלוקת מזון, עזרה לשכנים מבוגרים. מי שמצטרף מקבל את כל הפרטים בצ׳אט של הקבוצה.']];
+ ['vol','volunteer','רוצה לייצר מקום התנדבות?','מפרסמים בהתנדבות: ניקיון חוף, חלוקת מזון, עזרה לשכנים מבוגרים. מי שמצטרף מקבל את כל הפרטים בצ׳אט של הקבוצה.']];
 const ideas=()=>`<section class="ideas"><div class="idh"><span class="kick">יש לך רעיון?</span><h3>פותחים קהילה בדקה</h3></div><div class="idrail">${IDEAS.map(([c,ph,q,x],i)=>{const op=S.idOpen===i;return `<div class="idea ${op?'open':''}"><span class="idimg" style="background-image:url('/photos/${ph}-s.webp')"></span><b>${q}</b>${op?`<p class="idx">${x}</p>`:''}<div class="idf"><button class="idgo" data-a="pub" data-v="${c}">צרו קהילה ←</button><button class="idplus" data-a="idea" data-v="${i}" aria-expanded="${op}" aria-label="${op?'סגירת ההסבר':'הסבר קצר'}">+</button></div></div>`}).join('')}</div></section>`;
 const CITY=[['tayelet','הטיילת'],['beach','החוף'],['jaffa','יפו בשקיעה'],['roof','מרפסות וגגות'],['sky','העיר מלמעלה']];
 const city=()=>`<section class="city"><h3 class="tagl">העיר שלא נחה, <em>עכשיו כקהילה אחת.</em></h3><div class="mosaic">${CITY.map(([f,c],i)=>`<figure class="m${i}" style="background-image:url('/photos/${f}${innerWidth>760?'':'-s'}.webp')"><figcaption>${c}</figcaption></figure>`).join('')}</div></section>`;
-function home(){const L=S.events.filter(live);const recs=[...L].sort((a,b)=>score(b)-score(a)||soon(a)-soon(b)).slice(0,6);const rest=L.filter(e=>!recs.includes(e));
- const today=rest.filter(e=>e.kind==='once'&&diffDays(e.date)<=1);const rec=rest.filter(e=>e.kind==='rec');const later=rest.filter(e=>e.kind==='once'&&diffDays(e.date)>1);
- const near=S.me?.hoods?.length?L.filter(e=>S.me.hoods.includes(e.hood)).length:L.length;const d=new Date();
- return `<div class="wv">${waveArt()}<div class="pad" style="padding-top:22px"><h2>${S.me?`היי ${esc(S.me.name)}!`:'היי!'}<br>מה עושים השבוע?</h2><div class="wx"><span>🗓️ יום ${DAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth()+1}</span><span>📍 ${esc(S.me?.hoods?.[0]||'תל אביב')}</span></div></div></div>
-
- <section class="cwrap"><div class="ch"><h3>מה בא לך לעשות?<small>${CATS.length} רובריקות</small></h3><div class="carr"><button data-a="crs" data-v="1" aria-label="הקודם">→</button><button data-a="crs" data-v="-1" aria-label="הבא">←</button></div></div><div class="crail" id="crail">${CATS.map(c=>`<button class="cc" data-a="cat" data-v="${c[0]}" style="--c:${CATCOL[c[0]]}"><b class="cct">${c[1]}</b><span class="cci">${c[2]}</span><small>${CATDESC[c[0]]||''}</small></button>`).join('')}</div></section>
- ${ideas()}
- ${city()}
- ${L.length?`<h3>${S.me?'מומלץ בשבילך':'מפגשים קרובים'}<small>${S.me?'לפי מה שענית':''}</small></h3><div class="feed">${recs.map(card).join('')}</div>`:`<div class="empty-hero"><b>הקהילה רק מתחילה 🌱</b><p>עוד אין מפגשים בעיר. מה בא לך לעשות השבוע עם עוד אנשים? תפרסם/י, והחבר׳ה יצטרפו.</p><button class="btn" data-a="pub">לפרסם את המפגש הראשון</button></div>`}
- ${L.length?`<div class="hero"><b>יש לך משהו שבא לך לעשות עם עוד אנשים?</b><p>מפרסמים מפגש בדקה, ואנשים מצטרפים.</p><button class="btn" style="background:#fff;color:var(--co);margin-top:12px;position:relative;z-index:1;width:auto;padding:10px 18px" data-a="pub">פרסום מפגש</button></div>`:''}
- <section class="about"><div class="abph" style="background-image:url('/photos/beach.webp')"></div><div class="abtx"><span class="kick">למה community</span><h3>תל אביב היא לא רק עיר.<br>היא קהילה.</h3>
+const BANNERS=[['sport','footvolley','שישי בחוף,<br>עם החבר׳ה החדשים','כדורעף, ריצה ויוגה על החול','לכל מפגשי הספורט'],['food','pizza','ארוחה בסלון','שפים ביתיים מארחים בשכונה','לערבי האוכל'],['read','books','מועדוני קריאה','ספר אחד, ערב אחד, אנשים חדשים','למועדונים']];
+const HOODPH={'פלורנטין':'loft','לב העיר':'facade','הצפון הישן':'sky','נווה צדק':'roof','יפו':'jaffa','רמת אביב':'yoga','שרונה':'party','כרם התימנים':'beach','הנמל':'tayelet'};
+const FILTERS=[['all','הכל'],['today','היום'],['wknd','הסופ״ש'],['free','חינם'],['rec','קבועים'],['near','ליד הבית'],['new','למתחילים']];
+const onDay=(e,n)=>{const t=new Date();t.setDate(t.getDate()+n);return e.kind==='rec'?(e.rec||[]).includes(t.getDay()):e.date===ymd(t)};
+const FOK={all:()=>1,today:e=>onDay(e,0),wknd:e=>{const ds=e.kind==='rec'?e.rec||[]:(diffDays(e.date)<7?[pday(e.date).getDay()]:[]);return ds.some(d=>d>=5)},free:e=>!e.price,rec:e=>e.kind==='rec',near:e=>!!S.me?.hoods?.includes(e.hood),new:e=>e.lvl!=='מתקדמים'};
+const secH=(t,s,id,more)=>`<div class="xsh"><div><h3>${t}</h3>${s?`<small>${s}</small>`:''}</div><div class="xr">${more||''}${id?`<button class="xar" data-a="rs" data-v="${id}:1" aria-label="הקודם">${si('arrow','si flip')}</button><button class="xar" data-a="rs" data-v="${id}:-1" aria-label="הבא">${si('arrow')}</button>`:''}</div></div>`;
+const xrail=(id,l)=>`<div class="xrail" id="${id}">${l.map(card).join('')}</div>`;
+const cnt=n=>n===1?'מפגש אחד':n+' מפגשים';
+function searchV(L){const q=S.q.trim().toLowerCase();const r=L.filter(e=>[e.t,e.d,e.hood,e.spot,C[e.cat]?.n].join(' ').toLowerCase().includes(q));const cs=CATS.filter(c=>c[1].includes(S.q.trim())||(CATDESC[c[0]]||'').includes(S.q.trim()));
+ return `<section class="xsec">${secH(`תוצאות עבור „${esc(S.q.trim())}”`,r.length?cnt(r.length):'',null,'<button class="xall" data-a="qclr">ניקוי החיפוש</button>')}${cs.length?`<div class="xqc">${cs.map(c=>`<button class="xchip" data-a="cat" data-v="${c[0]}">${c[2]} ${c[1]}</button>`).join('')}</div>`:''}${r.length?`<div class="xgrid">${r.map(card).join('')}</div>`:`<div class="empty-hero"><b>לא מצאנו מפגש כזה, עדיין</b><p>אולי זה בדיוק המפגש שחסר בעיר? פותחים בדקה, ואנשים מצטרפים.</p><button class="btn" data-a="pub">צרו קהילה</button></div>`}</section>`}
+function pickSug(){if(S.scr!=='home'||S.q)return null;let seen=[];try{seen=JSON.parse(sessionStorage.getItem('sugSeen')||'[]')}catch(e){}
+ const now=new Date(),hm=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),m=S.me,uid=S.user?.uid;
+ const c=S.events.filter(e=>live(e)&&onDay(e,0)&&String(e.time)>hm&&e.cap-e.n>0&&e.host!==uid&&!joined(e)&&!seen.includes(e.id));if(!c.length)return null;
+ const sc=e=>(m?.cats?.includes(e.cat)?3:0)+(m?.hoods?.includes(e.hood)?2:0);c.sort((a,b)=>sc(b)-sc(a)||String(a.time).localeCompare(b.time));return c[0]}
+function sugV(){const e=S.sug;if(!e)return'';const m=S.me,near=m?.hoods?.includes(e.hood),eve=+String(e.time).slice(0,2)>=17,likes=m?.cats?.includes(e.cat);
+ return `<div class="xsug" role="dialog" aria-label="הצעה בשבילך"><button class="xsx" data-a="sugx" aria-label="סגירה">✕</button><span class="xsp" style="background-image:url('${evPhoto(e)}')"></span><div class="xst"><small>${near?'באיזור שלך':'ב'+esc(e.hood)}, ${eve?'הערב':'היום'} ב־${esc(e.time)}</small><b>${esc(e.t)}</b><p>${likes?`מתעניין/ת ב${C[e.cat].n}? זה בטוח יסדר לך את ${eve?'הערב':'היום'} 😉`:`עוד ${e.cap-e.n} מקומות פנויים. אולי זה בדיוק מה שיסדר לך את ${eve?'הערב':'היום'}?`}</p><button class="hcta" data-a="sugo" data-id="${esc(e.id)}">לפרטים והצטרפות</button></div></div>`}
+function home(){const L=S.events.filter(live);const recs=[...L].sort((a,b)=>score(b)-score(a)||soon(a)-soon(b));const fl=recs.filter(FOK[S.f||'all']);
+ const tl=L.filter(e=>onDay(e,0)||onDay(e,1)).sort((a,b)=>(onDay(a,0)?0:1)-(onDay(b,0)?0:1)||String(a.time).localeCompare(b.time)).slice(0,9);
+ const rec=L.filter(e=>e.kind==='rec');const later=L.filter(e=>e.kind==='once'&&diffDays(e.date)>1).sort((a,b)=>soon(a)-soon(b));const n=k=>L.filter(e=>e.cat===k).length;const d=new Date();
+ const banners=`<div class="xhero" id="xhero">${BANNERS.map(([c,ph,h,p,b],i)=>`<button class="xban ${i?'':'big'}" data-a="cat" data-v="${c}" style="background-image:url('/photos/${ph}.webp')"><span class="xk">${n(c)===1?'מפגש אחד פתוח':n(c)?n(c)+' מפגשים פתוחים':i?'חדש בעיר':'השבוע בעיר'}</span><h2>${h}</h2><p>${p}</p>${i?'':`<span class="xgo">${b}</span>`}</button>`).join('')}</div>`;
+ const cats=`<section class="xsec">${secH('מה בא לך לעשות?',CATS.length+' רובריקות, מכושר ועד יזמות','xcats')}<div class="xcats" id="xcats">${CATS.map(c=>`<button class="xcat" data-a="cat" data-v="${c[0]}" style="--c:${CATCOL[c[0]]}"><span class="xci">${c[2]}</span><b>${c[1]}</b><small>${CATDESC[c[0]]||''}</small><span class="xcn">${n(c[0])?cnt(n(c[0])):'היו הראשונים'} ←</span></button>`).join('')}</div></section>`;
+ if(S.q&&S.q.trim())return searchV(L)+nav('home');
+ const main=L.length?`<section class="xsec">${secH(S.me?'מומלץ בשבילך':'מפגשים קרובים',S.me?'לפי מה שסיפרת לנו':'מה קורה בעיר בימים הקרובים','xr1')}<div class="xfil">${FILTERS.filter(f=>f[0]!=='near'||S.me?.hoods?.length).map(([k,l])=>`<button class="xchip ${(S.f||'all')===k?'on':''}" data-a="filt" data-v="${k}">${l}</button>`).join('')}</div>${fl.length?xrail('xr1',fl.slice(0,12)):'<p class="xnone">אין כרגע מפגשים שמתאימים לסינון הזה. נסו סינון אחר.</p>'}</section>`
+  :`<div class="empty-hero"><b>הקהילה רק מתחילה 🌱</b><p>עוד אין מפגשים בעיר. מה בא לך לעשות השבוע עם עוד אנשים? תפרסם/י, והחבר׳ה יצטרפו.</p><button class="btn" data-a="pub">לפרסם את המפגש הראשון</button></div>`;
+ const tday=tl.length?`<div class="xband"><section class="xsec">${secH('היום ומחר',`יום ${DAYS[d.getDay()]} · ${d.getDate()}.${d.getMonth()+1}`)}<div class="xtl">${tl.map(e=>`<button class="xrow" data-a="open" data-id="${esc(e.id)}"><span class="xtm">${esc(e.time)}<small>${onDay(e,0)?'היום':'מחר'}</small></span><span class="xrp" style="background-image:url('${evPhoto(e)}')"></span><span class="xrt"><b>${esc(e.t)}</b><small>${esc(e.hood)} · ${price(e)} · ${e.cap-e.n>0?'נשארו '+(e.cap-e.n):'מלא'}</small></span></button>`).join('')}</div></section></div>`:'';
+ const hoods=`<section class="xsec">${secH('לפי שכונה','מה קורה ליד הבית','xhd')}<div class="xhoods" id="xhd">${HOODS.map(h=>`<button class="xhood" data-a="hood" data-v="${h}" style="background-image:url('/photos/${HOODPH[h]||'sky'}-s.webp')"><span><b>${h}</b><small>${L.filter(e=>e.hood===h).length?cnt(L.filter(e=>e.hood===h).length):'עוד אין מפגשים'}</small></span></button>`).join('')}</div></section>`;
+ const create=`<section class="xcreate"><div class="xcin"><div><h3>יש לך רעיון?<br>יש לו קהילה.</h3><p>חוג, קבוצת ריצה, מכירה בדירה או ערב אוכל. פותחים בדקה, ואנשים מהשכונה מצטרפים.</p><button class="hcta big" data-a="pub">צרו קהילה</button></div><div class="xsteps"><div><i>1</i><b>מספרים מה, מתי ואיפה</b><span>כמה שאלות קצרות, בלי טפסים ארוכים.</span></div><div><i>2</i><b>אנשים מצטרפים</b><span>הפיד מציג את המפגש למי שזה מתאים לו.</span></div><div><i>3</i><b>מתאמים בצ׳אט</b><span>כל מי שהצטרף נכנס לקבוצה של המפגש.</span></div></div></div></section>`;
+ return banners+cats+main+tday
+  +(rec.length?`<section class="xsec">${secH('קבוצות קבועות','מצטרפים פעם אחת, באים כל שבוע','xr2')}${xrail('xr2',rec)}</section>`:'')
+  +(later.length?`<section class="xsec">${secH('בהמשך',cnt(later.length),'xr3')}${xrail('xr3',later)}</section>`:'')
+  +hoods+create+`<div class="xsand">${ideas()}${city()}</div>`
+  +`<section class="about"><div class="abph" style="background-image:url('/photos/beach.webp')"></div><div class="abtx"><span class="kick">למה community</span><h3>תל אביב היא לא רק עיר.<br>היא קהילה.</h3>
   <p>תל אביב לא עוצרת לרגע: הים, השווקים, הגינות, הסטודיואים והברים, ואנשים מכל העולם, הכל במרחק רכיבה. ודווקא בעיר הכי חיה בארץ, הרבה מאיתנו מרגישים לבד. עברנו דירה, החברים התפזרו, והשגרה לוקחת.</p>
   <p>community נולדה כדי לחבר בין האנשים של העיר. כדורעף בשקיעה בגורדון, מועדון קריאה בפלורנטין, ארוחת שישי ביפו, מכירת בגדים בדירה בלב העיר. כל אחד יכול לפתוח מפגש, וכל אחד יכול להצטרף.</p>
   <p class="big">הכוח של תל אביב הוא לא בבניינים ולא בים. הוא באנשים. וכשהם נפגשים, העיר מרגישה כמו בית.</p>
   <div class="pills"><span>🌊 פתוח לכולם</span><span>📍 קרוב לבית</span><span>💸 חינם להצטרף</span></div>
   <div class="abbtn"><button class="btn" data-a="pub">צרו קהילה</button>${S.user?'':'<button class="btn ghost" data-a="start">הרשמה</button>'}</div></div></section>
- ${today.length?`<div class="divw"></div><h3><span><i class="live"></i>היום ומחר</span><small>${today.length} מפגשים</small></h3><div class="feed">${today.map(card).join('')}</div>`:''}
- ${rec.length?`<h3>קבוצות קבועות<small>מצטרפים פעם אחת, באים כל שבוע</small></h3><div class="rail">${rec.map(card).join('')}</div>`:''}
- ${later.length?`<h3>בהמשך<small>${later.length} מפגשים</small></h3><div class="feed">${later.sort((a,b)=>soon(a)-soon(b)).map(card).join('')}</div>`:''}
- <div class="hoodbox"><b>לפי שכונה</b><div class="chips">${HOODS.map(h=>`<button class="chip" data-a="hood" data-v="${h}">${h} <small>${L.filter(e=>e.hood===h).length}</small></button>`).join('')}</div></div>
- <p class="sign">communi<i>ty</i> · נבנה בתל אביב, בשביל תל אביב 🌊<br><b data-a="legal" data-v="terms">תנאי שימוש</b> · <b data-a="legal" data-v="privacy">פרטיות</b></p>`+nav('home')}
+ <footer class="xfoot"><div><span class="hwm">communi<i>ty</i></span><span>מצטרפים, נפגשים, מתחברים.</span></div><div><b data-a="legal" data-v="terms">תנאי שימוש</b><b data-a="legal" data-v="privacy">פרטיות</b><span>נבנה בתל אביב, בשביל תל אביב</span></div></footer>`+nav('home')}
 const soon=e=>e.kind==='rec'?3:diffDays(e.date);
 function catV(){const c=S.hoodF?{e:'📍',n:S.hoodF}:C[S.cat],l=S.events.filter(live).filter(e=>S.hoodF?e.hood===S.hoodF:e.cat===S.cat);return topBar('home')+`<div class="pad" style="padding-top:0"><h2>${c.e} ${esc(c.n)}</h2>${!S.hoodF&&CATDESC[S.cat]?`<p class="catd">${CATDESC[S.cat]}</p>`:''}<p class="sub">${l.length} ${S.cat==='jobs'&&!S.hoodF?'משרות פתוחות':'מפגשים קרובים'}</p></div>${!S.hoodF&&CATHOST[S.cat]?`<div class="hostcta" style="--c:${CATCOL[S.cat]}"><span class="hci">${C[S.cat].e}</span><div><small>רוצה ליצור קהילה?</small><b>${CATHOST[S.cat]}</b></div><button class="btn" data-a="pub" data-v="${S.cat}">צרו קהילה</button></div>`:''}<div class="feed">${l.map(card).join('')||'<p class="empty">עוד אין כאן מפגשים. אולי תהיה/י הראשון/ה?</p>'}</div><div class="pad"><button class="btn ghost" data-a="pub">פרסום מפגש${S.hoodF?' ב'+esc(c.n):''}</button></div>`+nav()}
 
@@ -184,10 +210,11 @@ function adminV(){const r=S.admin.reports;return topBar('profile')+`<div class="
 function legalV(){const k=S.legal,L=LEGAL[k];return topBar(S.user?(S.prevScr||'home'):'welcome')+`<div class="pad legalp" style="padding-top:0"><h2>${L.title}</h2><p class="sub">עודכן: ${LEGAL.updated}</p>${L.body}<p class="sub">שאלות? ${LEGAL.operator} · ${LEGAL.email}</p></div><div style="height:30px"></div>`}
 
 /* ---------- render ---------- */
-function render(){if(!S.ready)return;const _mx=$('mx'),_mv=_mx?_mx.value:'',_mf=_mx&&document.activeElement===_mx;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
- $('scr').className='s-'+S.scr;$('scr').innerHTML=(HDR.has(S.scr)?header():'')+'<div class="wrap">'+v()+'</div>'+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
+function render(){if(!S.ready)return;const _mx=$('mx'),_mv=_mx?_mx.value:'',_mf=_mx&&document.activeElement===_mx;const _q=$('xq'),_qf=_q&&document.activeElement===_q,_qs=_q?_q.selectionStart:0;const v={welcome,auth:authV,home,cat:catV,ev:evV,chat:chatV,mine:mineV,onb:onbV,pub:formV,profile:profileV,admin:adminV,legal:legalV}[S.scr]||home;
+ $('scr').className='s-'+S.scr;$('scr').innerHTML=(HDR.has(S.scr)?header():'')+'<div class="wrap">'+v()+'</div>'+(S.scr==='home'&&S.sug?sugV():'')+(S.toast?`<div class="toast">${esc(S.toast)}</div>`:'');$('nav').innerHTML='';
  bindFile('pph',1000,false,u=>{S.pub.ph=u});bindFile('mph',256,true,u=>{S.draft.photo=u});
  const hq=$('hq');if(hq)hq.oninput=()=>{const q=hq.value.trim();document.querySelectorAll('[data-h]').forEach(c=>c.hidden=!!q&&!c.dataset.h.includes(q));document.querySelectorAll('.area').forEach(a=>a.hidden=![...a.querySelectorAll('[data-h]')].some(c=>!c.hidden))};
+ const xq=$('xq');if(xq){if(_qf){xq.focus();try{xq.setSelectionRange(_qs,_qs)}catch(e){}}xq.oninput=()=>{S.q=xq.value;if(S.scr!=='home'){S.scr='home';render();$('scr').scrollTop=0}else keep(render)};xq.onkeydown=ev=>{if(ev.key==='Escape'){S.q='';keep(render)}}}
  const rd=$('rad');if(rd)rd.oninput=()=>{S.draft.radius=+rd.value;$('rv').textContent=rd.value+' דק׳'};
  const emf=$('emf');if(emf)emf.onsubmit=ev=>{ev.preventDefault();emailAuth($('em').value.trim(),$('pw').value)};
  const n=$('scr').querySelector('.nav,.foot,.send');if(n)$('nav').appendChild(n);
@@ -199,13 +226,14 @@ function bindFile(id,max,square,set){const el=$(id);if(!el)return;el.onchange=()
  let q=.8,u=cv.toDataURL('image/jpeg',q);while(u.length>280000&&q>.35){q-=.1;u=cv.toDataURL('image/jpeg',q)}set(u);keep(render)};im.onerror=()=>flash('לא הצלחנו לקרוא את התמונה');im.src=r.result};r.readAsDataURL(f)}}
 function keep(fn){const y=$('scr').scrollTop;fn();$('scr').scrollTop=y}
 function startPub(v){S.pub={cat:v||(S.scr==='cat'&&!S.hoodF?S.cat:''),t:'',d:'',kind:'rec',rec:[],date:'',time:'19:00',hood:S.hoodF||'',spot:'',cap:10,lvl:'לכולם',paid:'0',price:'',ph:''};S.step=v?1:0;go('pub')}
-function go(scr,opts={}){S.menu=false;if(scr!=='chat'&&unsubMsgs){unsubMsgs();unsubMsgs=null}S.confirm=null;S.rep=false;S.scr=scr;render();if(!opts.keep)$('scr').scrollTop=0;
- if(scr==='ev'){history.replaceState(null,'','#e/'+S.ev);loadMembers()}else if(['home','welcome'].includes(scr))history.replaceState(null,'',location.pathname)}
+let sugT;function sugLater(){if(S.sugDone||S.scr!=='home')return;clearTimeout(sugT);sugT=setTimeout(()=>{if(S.scr!=='home'||S.sugDone)return;const e=pickSug();if(e){S.sug=e;S.sugDone=true;keep(render)}},1600)}
+function go(scr,opts={}){S.menu=false;if(scr!==S.scr||scr!=='home'){S.sug=null;S.sugDone=false}if(scr!=='chat'&&unsubMsgs){unsubMsgs();unsubMsgs=null}S.confirm=null;S.rep=false;S.scr=scr;render();if(!opts.keep)$('scr').scrollTop=0;
+ if(scr==='ev'){history.replaceState(null,'','#e/'+S.ev);loadMembers()}else if(['home','welcome'].includes(scr))history.replaceState(null,'',location.pathname);if(scr==='home')sugLater()}
 let tt;function flash(t){S.toast=t;keep(render);clearTimeout(tt);tt=setTimeout(()=>{S.toast='';keep(render)},2200)}
 const fail=(err,t)=>{console.error(err);S.busy=false;flash(t||'משהו השתבש. נסו שוב.')};
 
 /* ---------- data ---------- */
-function listenEvents(){if(unsubEvents)return;unsubEvents=onSnapshot(query(collection(db,'events'),orderBy('at','desc'),limit(300)),snap=>{S.events=snap.docs.map(d=>({id:d.id,...d.data()}));S.evMap=Object.fromEntries(S.events.map(e=>[e.id,e]));if(!['onb','pub','auth'].includes(S.scr))keep(render)},err=>console.error(err))}
+function listenEvents(){if(unsubEvents)return;unsubEvents=onSnapshot(query(collection(db,'events'),orderBy('at','desc'),limit(300)),snap=>{S.events=snap.docs.map(d=>({id:d.id,...d.data()}));S.evMap=Object.fromEntries(S.events.map(e=>[e.id,e]));if(!['onb','pub','auth'].includes(S.scr))keep(render);sugLater()},err=>console.error(err))}
 async function loadStats(){try{const c=await getCountFromServer(collection(db,'profiles'));S.stats.people=c.data().count;keep(render)}catch(e){S.stats.people='—'}}
 async function loadMembers(){S.members=[];const e=S.evMap[S.ev];if(!e||!S.user||!(joined(e)||e.host===S.user.uid))return;try{const ids=(e.members||[]).slice(0,40);const ps=await Promise.all(ids.map(id=>getDoc(doc(db,'profiles',id)).then(d=>d.exists()?{id,...d.data()}:null).catch(()=>null)));if(S.ev===e.id&&S.scr==='ev'){S.members=ps.filter(Boolean);keep(render)}}catch(err){console.error(err)}}
 
@@ -247,7 +275,10 @@ async function deleteAccount(){const u=S.user;try{await deleteDoc(doc(db,'profil
 /* ---------- actions ---------- */
 $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v,k=b.dataset.k;
  if(a!=='menu'&&S.menu)S.menu=false;
- if(a==='crs'){const r=$('crail');if(r)r.scrollBy({left:(+v)*Math.max(240,r.clientWidth*.8),behavior:'smooth'})}
+ if(a==='rs'){const[id,dir]=v.split(':');const r=$(id);if(r)r.scrollBy({left:(+dir)*Math.max(240,r.clientWidth*.8),behavior:'smooth'})}
+ else if(a==='filt'){S.f=v;keep(render)}
+ else if(a==='sugx'||a==='sugo'){const id=S.sug?.id;try{const s2=JSON.parse(sessionStorage.getItem('sugSeen')||'[]');s2.push(id);sessionStorage.setItem('sugSeen',JSON.stringify(s2))}catch(e){}S.sug=null;if(a==='sugo'){S.ev=id;S.from='home';go('ev')}else keep(render)}
+ else if(a==='qclr'){S.q='';go('home')}
  else if(a==='idea'){S.idOpen=S.idOpen===+v?null:+v;keep(render)}
  else if(a==='menu'){S.menu=!S.menu;keep(render)}
  else if(a==='login'){S.authMode='in';S.err='';go('auth')}
@@ -267,10 +298,10 @@ $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(a==='fnext'){if(S.step<4){S.step++;go('onb')}else if(S.step===4){saveProfile().then(ok=>{if(ok){S.step=5;go('onb')}})}else{go('home');flash('הפיד מוכן, לפי מה שענית')}}
  else if(a==='fback'){if(S.scr==='onb'){if(S.step>1){S.step--;go('onb')}else if(S.me)go('profile');else signOut(auth)}else{if(S.step>0){S.step--;go('pub')}else go('home')}}
  else if(a==='pnext'){if(S.step<PUB.length-1){S.step++;go('pub')}else publish()}
- else if(a==='home')go('home');
+ else if(a==='home'){S.q='';go('home')}
  else if(a==='mine'){if(!S.user){S.authMode='up';return go('auth')}go('mine')}
- else if(a==='cat'){S.cat=v;S.hoodF=null;go('cat')}
- else if(a==='hood'){S.hoodF=v;go('cat')}
+ else if(a==='cat'){S.cat=v;S.hoodF=null;S.q='';go('cat')}
+ else if(a==='hood'){S.hoodF=v;S.q='';go('cat')}
  else if(a==='save'){ev.stopPropagation();toggleSave(b.dataset.id)}
  else if(a==='open'){S.from=['chat','ev'].includes(S.scr)?(S.from||'home'):S.scr;S.ev=b.dataset.id;go('ev')}
  else if(a==='join')join();
