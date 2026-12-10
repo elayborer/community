@@ -1,0 +1,11 @@
+{
+  "appId": "com.communitytlv.app",
+  "appName": "community",
+  "webDir": "dist",
+  "backgroundColor": "#0FA9BE",
+  "android": { "allowMixedContent": false },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 900, "backgroundColor": "#0FA9BE", "showSpinner": false },
+    "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] }
+  }
+}

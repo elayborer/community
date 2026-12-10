@@ -1,0 +1,82 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install and build the web app
+        working-directory: app
+        run: |
+          npm ci
+          npm run build
+
+      - name: Signing key
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            printf '%s' "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASS=$KS_PASS" >> "$GITHUB_ENV"
+            echo "::add-mask::$KS_PASS"
+          else
+            echo "No signing key yet: building a test version only."
+          fi
+
+      - name: Register the Android app in Firebase and fetch its config
+        env:
+          SA_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA_JSON" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          FB="npx --prefix app firebase --project community-tlv --non-interactive"
+          APP_ID=$($FB apps:list ANDROID --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).result||[];const a=r.find(x=>x.packageName==="com.communitytlv.app");process.stdout.write(a?a.appId:"")})')
+          if [ -z "$APP_ID" ]; then
+            $FB apps:create ANDROID community --package-name com.communitytlv.app
+            APP_ID=$($FB apps:list ANDROID --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s).result||[];const a=r.find(x=>x.packageName==="com.communitytlv.app");process.stdout.write(a?a.appId:"")})')
+          fi
+          if [ -n "$KEYSTORE_FILE" ]; then
+            for H in SHA1 SHA256; do
+              FP=$(keytool -list -v -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASS" -alias upload | grep "$H:" | head -1 | awk '{print $2}' | tr -d ':')
+              $FB apps:android:sha:create "$APP_ID" "$FP" || true
+            done
+          fi
+          $FB apps:sdkconfig ANDROID "$APP_ID" -o app/android/app/google-services.json
+          rm -f "$RUNNER_TEMP/sa.json"
+
+      - name: Build
+        working-directory: app
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+          if [ -n "$KEYSTORE_FILE" ]; then ./gradlew bundleRelease; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: community-android
+          path: |
+            app/android/app/build/outputs/apk/debug/*.apk
+            app/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn

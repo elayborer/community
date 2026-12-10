@@ -2,11 +2,14 @@ import './style.css';
 import './extra.css';
 import './v2.css';
 import { initializeApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithPopup, signInWithRedirect, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, deleteUser } from 'firebase/auth';
+import { Capacitor } from '@capacitor/core';
+import { getAuth, connectAuthEmulator, GoogleAuthProvider, signInWithCredential, signInWithPopup, signInWithRedirect, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut, deleteUser } from 'firebase/auth';
 import { initializeFirestore, connectFirestoreEmulator, persistentLocalCache, collection, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, query, getDocs, orderBy, limit, limitToLast, serverTimestamp, arrayUnion, arrayRemove, increment, getCountFromServer } from 'firebase/firestore';
 import { firebaseConfig } from './firebase-config.js';
 import { LEGAL } from './legal.js';
 
+const NATIVE = Capacitor.isNativePlatform();
+const SITE = NATIVE ? 'https://community-tlv.web.app' : location.origin;
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, { localCache: persistentLocalCache() });
@@ -249,7 +252,8 @@ onAuthStateChanged(auth,async u=>{S.user=u;S.me=null;S.adminOk=false;S.busy=fals
  if(hash){S.ev=hash[1];S.from='home';if(!S.evMap[S.ev]){try{const d=await getDoc(doc(db,'events',S.ev));if(d.exists()){const e={id:d.id,...d.data()};S.evMap[e.id]=e}}catch(e){}}return go('ev')}
  go(u?'home':S.scr==='auth'?'auth':'welcome')});
 
-async function googleAuth(){S.err='';S.busy=true;render();const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
+async function googleAuth(){S.err='';S.busy=true;render();
+ if(NATIVE){try{const {FirebaseAuthentication}=await import('@capacitor-firebase/authentication');const r=await FirebaseAuthentication.signInWithGoogle();const t=r.credential?.idToken;if(!t)throw new Error('no token');await signInWithCredential(auth,GoogleAuthProvider.credential(t))}catch(e){console.error(e);S.busy=false;S.err=/cancel/i.test(String(e?.message||e))?'':'ההתחברות עם Google לא הצליחה. נסו שוב, או היכנסו עם מייל.';render()}return}const p=new GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
  try{await signInWithPopup(auth,p)}catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){await signInWithRedirect(auth,p);return}S.busy=false;S.err=e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request'?'':'ההתחברות עם Google לא הצליחה. נסו שוב.';render()}}
 async function emailAuth(em,pw){S.err='';S.busy=true;render();
  try{if(S.authMode==='up')await createUserWithEmailAndPassword(auth,em,pw);else await signInWithEmailAndPassword(auth,em,pw)}
@@ -276,7 +280,7 @@ async function blockUser(){const x=S.blk;S.blk=null;if(!x||!S.me)return keep(ren
 async function unblockUser(id){S.me.blocked=blk().filter(x=>x!==id);refilter();keep(render);try{await updateDoc(doc(db,'users',S.user.uid),{blocked:S.me.blocked});flash('החסימה בוטלה')}catch(err){fail(err)}}
 async function loadBNames(){S.bnames=S.bnames||{};await Promise.all(blk().map(id=>getDoc(doc(db,'profiles',id)).then(d=>{if(d.exists())S.bnames[id]=d.data().name}).catch(()=>{})));if(S.scr==='blocked')keep(render)}
 async function report(reason){try{await addDoc(collection(db,'reports'),{ev:S.ev,by:S.user.uid,reason,at:serverTimestamp()});S.rep=false;flash('תודה, הדיווח נשלח לצוות')}catch(err){fail(err)}}
-async function share(){const e=S.evMap[S.ev],url=location.origin+'/#e/'+e.id,text=e.t+' · community';try{if(navigator.share){await navigator.share({title:text,text:'בואו להצטרף: '+e.t,url});return}await navigator.clipboard.writeText(url);flash('הקישור הועתק 📋')}catch(err){if(err?.name!=='AbortError')flash(url)}}
+async function share(){const e=S.evMap[S.ev],url=SITE+'/#e/'+e.id,text=e.t+' · community';try{if(NATIVE){const {Share}=await import('@capacitor/share');await Share.share({title:text,text:'בואו להצטרף: '+e.t,url});return}if(navigator.share){await navigator.share({title:text,text:'בואו להצטרף: '+e.t,url});return}await navigator.clipboard.writeText(url);flash('הקישור הועתק 📋')}catch(err){if(err?.name!=='AbortError')flash(url)}}
 async function loadAdmin(){try{const s=await getDocs(query(collection(db,'reports'),orderBy('at','desc'),limit(100)));S.admin.reports=s.docs.map(d=>({id:d.id,...d.data()}));keep(render)}catch(err){fail(err,'אין הרשאת ניהול')}}
 async function deleteAccount(){const u=S.user;try{await deleteDoc(doc(db,'profiles',u.uid));await deleteDoc(doc(db,'users',u.uid));await deleteUser(u);flash('החשבון נמחק')}catch(err){if(err.code==='auth/requires-recent-login'){flash('מטעמי אבטחה צריך להתחבר שוב, ואז למחוק');await signOut(auth)}else fail(err)}}
 
@@ -328,11 +332,17 @@ $('phone').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');i
  else if(a==='cap'){S.pub.cap=Math.max(2,Math.min(100,S.pub.cap+ +v));keep(render)}
  else if(a==='profile')go('profile');
  else if(a==='editprefs'){S.draft=JSON.parse(JSON.stringify({...blankMe(),...S.me}));S.step=1;go('onb')}
- else if(a==='logout'){signOut(auth);S.scr='welcome'}
+ else if(a==='logout'){signOut(auth);if(NATIVE)import('@capacitor-firebase/authentication').then(m=>m.FirebaseAuthentication.signOut()).catch(()=>{});S.scr='welcome'}
  else if(a==='delacc'){if(S.confirm==='acc')deleteAccount();else{S.confirm='acc';keep(render)}}
  else if(a==='admin'){go('admin');loadAdmin()}
  else if(a==='repdel'){deleteDoc(doc(db,'reports',v)).then(loadAdmin).catch(err=>fail(err))}
  else if(a==='legal'){S.prevScr=S.scr;S.legal=v;go('legal')}
 });
-$('phone').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('.ev[data-a=open]'))ev.target.click()});
+if(NATIVE){
+ import('@capacitor/app').then(({App})=>App.addListener('backButton',()=>{if(S.blk){S.blk=null;return keep(render)}if(S.sug){S.sug=null;return keep(render)}if(S.menu){S.menu=false;return keep(render)}
+  const bk=document.querySelector('#scr .back');if(bk){bk.click();return}if(!['home','welcome'].includes(S.scr)){go(S.user?'home':'welcome');return}App.exitApp()}));
+ import('@capacitor/status-bar').then(({StatusBar,Style})=>{StatusBar.setStyle({style:Style.Light}).catch(()=>{});StatusBar.setBackgroundColor({color:'#FFFFFF'}).catch(()=>{})}).catch(()=>{});
+ document.documentElement.classList.add('native');
+}
+$('phone').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('.xc[data-a=open]'))ev.target.click()});
 }

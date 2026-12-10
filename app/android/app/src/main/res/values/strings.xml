@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">community</string>
+    <string name="title_activity_main">community</string>
+    <string name="package_name">com.communitytlv.app</string>
+    <string name="custom_url_scheme">com.communitytlv.app</string>
+</resources>
